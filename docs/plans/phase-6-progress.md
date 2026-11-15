@@ -143,3 +143,6 @@ The main session only orchestrates and writes no Swift app or test code. Per ste
 1. [Minor] `rounded`'s comment claimed it matches the formatter on raw doubles; it doesn't (156 of 60,000 grid cases differ) → **fixed**: comment says to format only rounded values, with a test; Decisions note added for later steps.
 2. [Minor] The 52.5 × 1 case and an on-grid tie weren't tested → **fixed**: both pinned (52.5 × 1 = 54.3).
 3. [Minor] Merging a repeated exercise untested → **fixed**: test added.
+
+**Step 2 code review, verdict "Approve", 1 optional minor finding, accepted by the user.** 15 tests passed (`RecordsLibraryTests`, `HistoryLibraryTests`); building snapshots through `SessionLibrary` has no side effects.
+1. [Minor] The `exerciseIDs` filter ran after every session's snapshot was built → **fixed**: sessions without a requested exercise are skipped before their snapshot, and an empty set returns `[]` at once.
