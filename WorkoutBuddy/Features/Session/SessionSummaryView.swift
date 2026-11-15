@@ -71,7 +71,25 @@ struct SessionSummaryView: View {
                     .foregroundStyle(.primary)
                 }
             }
-            // Phase 6 adds the "New Records" section here.
+            if !content.records.isEmpty {
+                Section(RecordMessages.newRecordsHeader) {
+                    ForEach(content.records) { record in
+                        HStack(spacing: 12) {
+                            Image(systemName: "trophy")
+                                .foregroundStyle(.tint)
+                                .accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(record.exerciseName)
+                                Text(record.detailText)
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(record.spokenText)
+                    }
+                }
+            }
         }
         .listStyle(.insetGrouped)
         .reviewSwipes(navigation)
@@ -122,6 +140,26 @@ private func previewContent(
     return SessionSummaryContent(SessionStats(snapshot, now: start))
 }
 
+private func previewContentWithRecords() -> SessionSummaryContent {
+    let bench = UUID(), press = UUID()
+    let start = Date(timeIntervalSince1970: 1_000_000)
+    func entry(_ index: Int, _ exercise: UUID, _ exerciseIndex: Int, _ reps: Int, _ kg: Double) -> SessionSnapshot.Entry {
+        SessionSnapshot.Entry(
+            id: UUID(), exerciseIndex: exerciseIndex, setIndex: index, exerciseID: exercise,
+            planned: SetValues(reps: reps, kg: kg, restSeconds: 90), actualReps: reps, actualKg: kg, status: .done,
+            completedAt: start)
+    }
+    let snapshot = SessionSnapshot(
+        startedAt: start, endedAt: start + 3_000, exerciseCount: 2,
+        entries: [entry(0, bench, 0, 8, 72.5), entry(1, bench, 0, 8, 72.5), entry(0, press, 1, 10, 40)])
+    let earlier = ExercisePerformance(
+        exerciseID: bench, sessionID: UUID(), startedAt: start - 86_400,
+        sets: [.init(id: UUID(), reps: 8, kg: 60)])
+    return SessionSummaryContent(
+        SessionStats(snapshot, now: start), snapshot: snapshot, sessionID: UUID(), history: [earlier],
+        names: [bench: "Bench Press", press: "Overhead Press"])
+}
+
 #Preview("Complete") {
     SessionSummaryView(
         workoutName: "Push Day", content: previewContent(done: 8, skipped: 1, volume: 4_250, duration: 3_900),
@@ -153,4 +191,17 @@ private func previewContent(
         workoutName: "Push Day", content: previewContent(done: 8, skipped: 1, volume: 4_250, duration: 3_900),
         onSave: {}, onDiscard: {}, onBackToWorkout: {}, confirmation: .constant(nil), onConfirm: { _ in },
         onReview: {})
+}
+
+#Preview("With new records") {
+    SessionSummaryView(
+        workoutName: "Push Day", content: previewContentWithRecords(),
+        onSave: {}, onDiscard: {}, onBackToWorkout: {}, confirmation: .constant(nil), onConfirm: { _ in })
+}
+
+#Preview("New records, accessibility text size") {
+    SessionSummaryView(
+        workoutName: "Push Day", content: previewContentWithRecords(),
+        onSave: {}, onDiscard: {}, onBackToWorkout: {}, confirmation: .constant(nil), onConfirm: { _ in })
+        .dynamicTypeSize(.accessibility3)
 }

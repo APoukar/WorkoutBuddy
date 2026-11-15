@@ -11,8 +11,16 @@ nonisolated struct SessionSummaryContent: Equatable, Sendable {
     var spokenVolumeText: String
     /// Whether Save is offered. Without a done set the summary offers Discard instead.
     var canSave: Bool
+    /// The new personal records, in exercise then kind order. Empty when the summary can't be saved.
+    var records: [RecordMessages.Row] = []
 
-    init(_ stats: SessionStats, locale: Locale = .current) {
+    /// `snapshot` is the live session the stats come from. `sessionID` and `history` (the finished sessions'
+    /// performances) give the records: only performances earlier than the session count. `names` are looked
+    /// up by exercise ID.
+    init(
+        _ stats: SessionStats, snapshot: SessionSnapshot? = nil, sessionID: UUID? = nil,
+        history: [ExercisePerformance] = [], names: [UUID: String] = [:], locale: Locale = .current
+    ) {
         // A workout that can't be saved (no done set) wasn't completed either.
         title = SessionMessages.summaryTitle(endedEarly: stats.endedEarly || !stats.canSave)
         durationText = SessionMessages.durationText(stats, locale: locale)
@@ -21,5 +29,10 @@ nonisolated struct SessionSummaryContent: Equatable, Sendable {
         volumeText = SessionMessages.volumeText(stats, locale: locale)
         spokenVolumeText = SessionMessages.spokenVolumeText(stats, locale: locale)
         canSave = stats.canSave
+        if stats.canSave, let snapshot, let sessionID {
+            records = RecordMessages.rows(
+                for: ExercisePerformance.performances(of: snapshot, sessionID: sessionID), among: history,
+                names: names, locale: locale)
+        }
     }
 }
