@@ -42,6 +42,7 @@ nonisolated struct SessionDetailContent: Equatable, Sendable {
     var spokenDurationText: String
     var volumeText: String
     var spokenVolumeText: String
+    var records: [RecordMessages.Row]
     var sections: [Section]
 
     /// - Parameters:
@@ -63,10 +64,11 @@ nonisolated struct SessionDetailContent: Equatable, Sendable {
         volumeText = SessionMessages.volumeText(stats, locale: locale)
         spokenVolumeText = SessionMessages.spokenVolumeText(stats, locale: locale)
 
+        let performances = history.filter { $0.sessionID == sessionID }
+        records = RecordMessages.rows(for: performances, among: history, names: exerciseNames, locale: locale)
         let badges = sessionID.map { RecordRules.badges(for: $0, in: history) } ?? RecordBadges()
         var volumes: [UUID: VolumeRecord] = [:]
-        for performance in history where performance.sessionID == sessionID
-            && badges.sessionVolumeExerciseIDs.contains(performance.exerciseID) {
+        for performance in performances where badges.sessionVolumeExerciseIDs.contains(performance.exerciseID) {
             let value = RecordRules.value(of: .bestSessionVolume, in: performance)
             volumes[performance.exerciseID] = VolumeRecord(
                 text: "Session volume record · \(RecordMessages.valueText(value, locale: locale))",

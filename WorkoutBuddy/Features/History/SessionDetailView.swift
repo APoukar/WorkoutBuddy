@@ -87,6 +87,7 @@ struct SessionDetailView: View {
                     }
                 }
             }
+            SessionRecordsSection(title: RecordMessages.recordsAchievedHeader, records: content.records)
         }
     }
 

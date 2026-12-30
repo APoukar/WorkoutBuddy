@@ -91,7 +91,7 @@ A personal iPhone app for planning gym workouts, running them set by set with gu
   - **Best estimated 1RM**
   - **Best single-set volume** (reps × kg)
   - **Best session volume**
-- A record is detected when a session is saved. PRs appear in the workout summary (F5), as badges in session detail (F6) and in a "Records" section on the exercise progress screen (F7), each with its date.
+- A record is detected when a session is saved. The workout summary (F5) lists new records. Session detail (F6) shows the same rows under "Records Achieved" after all exercise sections, alongside the existing set badges and exercise volume record. This section appears only for sessions that earned records, including records later beaten. The exercise progress screen (F7) lists current records with their dates.
 - Records are recalculated if a session is deleted.
 
 ### F9 — Settings

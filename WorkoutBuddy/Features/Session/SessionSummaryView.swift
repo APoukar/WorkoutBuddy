@@ -71,25 +71,7 @@ struct SessionSummaryView: View {
                     .foregroundStyle(.primary)
                 }
             }
-            if !content.records.isEmpty {
-                Section(RecordMessages.newRecordsHeader) {
-                    ForEach(content.records) { record in
-                        HStack(spacing: 12) {
-                            Image(systemName: "trophy")
-                                .foregroundStyle(.tint)
-                                .accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(record.exerciseName)
-                                Text(record.detailText)
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(record.spokenText)
-                    }
-                }
-            }
+            SessionRecordsSection(title: RecordMessages.newRecordsHeader, records: content.records)
         }
         .listStyle(.insetGrouped)
         .reviewSwipes(navigation)

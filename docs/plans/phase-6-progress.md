@@ -11,7 +11,7 @@
 - The charts open on **3M**.
 - Every architect finding accepted as recommended (log at the end).
 
-**Status (2026-12-30):** Steps 1–4 implemented and reviewed. Next is the step 5 manual check.
+**Status (2026-12-30):** Steps 1–4 implemented and reviewed. The user passed all step 5 manual checks, including both cross-tab renames. No rename follow-up needed. Step 5b approved with Records Achieved after all exercises. Next is step 6.
 
 ## Parts and sessions
 Like phases 4 and 5, two parts, one after the other:
@@ -89,6 +89,11 @@ The main session only orchestrates and writes no Swift app or test code. Per ste
 
 **Step 5 — Part A manual check (user)** — iPhone 17 / iOS 27 simulator; list under Verification. Findings become step 5b fixes.
 
+**Step 5b — Records Achieved in History** (requested after manual testing)
+- Show a Records Achieved section after all exercises only when the session earned records. Share the Summary's presentation, formatting, order and accessibility. Keep New Records in Summary, the PR badges and the exercise volume line.
+- Use the already loaded history to show records earned at the time, including those later beaten. Test names, values, baseline, ties and later performances.
+- Run the detail, preview, record messages and summary content suites, build Release and verify the saved 70 kg workout and a tie on iPhone 17e. Show the user the screenshot before committing.
+
 ### Part B — progress (fresh session)
 
 **Step 6 — Progress rules and texts**
@@ -153,3 +158,5 @@ The main session only orchestrates and writes no Swift app or test code. Per ste
 **Step 4 code review, verdict "Approve", no outstanding findings.** 21 tests passed (`SessionDetailContentTests`, `HistoryPreviewDataTests`). Debug and Release builds passed, with Xcode module cache warnings in Release. The iPhone 17e history scenario showed a PR on 10 × 70 kg, a 1,200 kg Bench Press session volume record, no badge for a tie, and the original 1,100 kg record after deletion. The view reuses loaded content when names are unchanged. Cross-tab renaming remains a step 5 manual check.
 
 **Step 4 badge refinement.** The trophy and semibold PR caption share the primary foreground on the existing quaternary capsule. The trophy scales from 11 pt with Dynamic Type. The gap is 4 pt, with 8 pt horizontal and 4 pt vertical padding.
+
+**Step 5b code review, verdict "Approve", no findings.** All 44 targeted tests and Release passed on the independent rerun. The iPhone 17e check confirmed that the saved 70 kg workout lists all four records after the last exercise as requested in the layout revision, the PR badge and volume line remain, and the tied workout has no records section.

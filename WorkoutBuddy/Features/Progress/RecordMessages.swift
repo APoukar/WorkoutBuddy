@@ -4,7 +4,7 @@ import Foundation
 /// `RecordRules.value(of:in:)` (already rounded to 0.1 kg), never a raw double. Spoken forms say
 /// "best estimated one-rep max", never "1RM".
 nonisolated enum RecordMessages {
-    /// One new record of one exercise, for the summary.
+    /// One new record of one exercise, for the summary and session detail.
     struct Row: Equatable, Hashable, Sendable, Identifiable {
         var exerciseID: UUID
         var kind: RecordKind
@@ -18,6 +18,7 @@ nonisolated enum RecordMessages {
     }
 
     static let newRecordsHeader = "New Records"
+    static let recordsAchievedHeader = "Records Achieved"
 
     static func title(_ kind: RecordKind) -> String {
         switch kind {
@@ -64,7 +65,7 @@ nonisolated enum RecordMessages {
         "New record, \(exerciseName), \(spokenTitle(kind)), \(spokenValue(value, locale: locale))"
     }
 
-    /// The summary's rows: for each exercise of the session in order, the kinds its performance beats among
+    /// The rows: for each exercise of the session in order, the kinds its performance beats among
     /// `history` (earlier sessions only), in kind order.
     static func rows(
         for performances: [ExercisePerformance], among history: [ExercisePerformance], names: [UUID: String],

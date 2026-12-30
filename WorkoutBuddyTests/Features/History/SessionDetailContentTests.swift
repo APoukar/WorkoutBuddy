@@ -156,6 +156,41 @@ struct SessionDetailContentTests {
 
     // MARK: Personal records
 
+    @Test func recordsAchievedUseCurrentNamesAndIgnoreLaterBests() {
+        let bench = UUID(), session = UUID()
+        let snapshot = SessionSnapshot(
+            startedAt: start, endedAt: start + 900, status: .completed, exerciseCount: 1,
+            entries: [
+                entry(0, 0, id: bench, planned: (10, 50), actual: (10, 70)),
+                entry(0, 1, id: bench, planned: (10, 50), actual: (10, 50)),
+            ])
+        func performance(_ kg: Double, at date: Date) -> ExercisePerformance {
+            ExercisePerformance(
+                exerciseID: bench, sessionID: UUID(), startedAt: date,
+                sets: [.init(id: UUID(), reps: 10, kg: kg), .init(id: UUID(), reps: 10, kg: 50)])
+        }
+        func records(previous: Double?) -> [RecordMessages.Row] {
+            var history = ExercisePerformance.performances(of: snapshot, sessionID: session)
+            if let previous { history.insert(performance(previous, at: start - 86400), at: 0) }
+            history.append(performance(80, at: start + 86400))
+            return SessionDetailContent(
+                snapshot, workoutName: nil, exerciseNames: [bench: "Renamed Bench"], sessionID: session,
+                history: history, locale: enUS
+            ).records
+        }
+
+        let rows = records(previous: 60)
+        #expect(rows.map(\.kind) == RecordKind.allCases)
+        #expect(rows.allSatisfy { $0.exerciseName == "Renamed Bench" })
+        #expect(rows.map(\.detailText) == [
+            "Heaviest weight · 70\u{00A0}kg", "Best estimated 1RM · 93.3\u{00A0}kg",
+            "Best set volume · 700\u{00A0}kg", "Best session volume · 1,200\u{00A0}kg",
+        ])
+        #expect(rows.first?.spokenText == "New record, Renamed Bench, heaviest weight, 70 kilograms")
+        #expect(records(previous: nil).isEmpty)
+        #expect(records(previous: 70).isEmpty)
+    }
+
     @Test func recordsBelongToTheirSetAndExercise() {
         let bench = UUID(), session = UUID()
         let snapshot = SessionSnapshot(
