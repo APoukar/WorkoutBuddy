@@ -11,7 +11,7 @@
 - The charts open on **3M**.
 - Every architect finding accepted as recommended (log at the end).
 
-**Status (2026-12-30):** Steps 1–4 implemented and reviewed. The user passed all step 5 manual checks, including both cross-tab renames. No rename follow-up needed. Step 5b approved with Records Achieved after all exercises. Step 6 approved. Step 7 approved with individual chart cards. Next is step 8.
+**Status (2026-12-30):** Steps 1–4 implemented and reviewed. The user passed all step 5 manual checks, including both cross-tab renames. No rename follow-up needed. Step 5b approved with Records Achieved after all exercises. Step 6 approved. Step 7 approved with individual chart cards. Step 8 approved. Next is the step 9 manual check.
 
 ## Parts and sessions
 Like phases 4 and 5, two parts, one after the other:
@@ -107,7 +107,7 @@ The main session only orchestrates and writes no Swift app or test code. Per ste
 **Step 8 — Progress tab and the detail link**
 - `ProgressTabView` (list, groups, search, the Archived line, empty states, deriving in `.task(id:)`), its route to `ExerciseProgressView`; `RootTabView` uses it instead of the placeholder. `HistoryRoute.exercise(UUID)` and the "Show Progress" row in `SessionDetailView` (label with the exercise name, identifier).
 - Previews: data (with an archived duplicate name), empty, accessibility size. Release build.
-- **Runtime check by the code reviewer** (iPhone 17e, the `history` scenario): Progress lists Bench Press and Overhead Press under their groups, search filters; Bench Press → three charts at 3M with "3 workouts", All shows the same sessions over a wider axis; Records with dates; detail → Show Progress opens the same screen; delete a session in History while the Progress screen is open in its tab → the list and charts follow; archive Bench Press → still listed with "Archived".
+- **Runtime check by the code reviewer** (iPhone 17e, the `history` scenario): Progress lists Bench Press and Overhead Press under their groups, search filters; Bench Press → three charts at 3M with "3 workouts", All shows the same sessions with the axis starting at the first session; Records with dates; detail → Show Progress opens the same screen; delete a session in History while the Progress screen is open in its tab → the list and charts follow; archive Bench Press → still listed with "Archived".
 
 **Step 9 — Part B manual check (user)** — list under Verification. Findings become step 9b fixes.
 
@@ -168,3 +168,5 @@ The main session only orchestrates and writes no Swift app or test code. Per ste
 **Step 7 layout revision.** Each metric has its own card. The empty-period message uses the same spacing and rounded corners. All-zero charts show an explicit 0 kg axis label. The iPhone 17e screenshot run covered light and dark modes, the records list, bodyweight and an empty period.
 
 **Step 7 follow-up review, verdict "Approve".** Both findings resolved. Independent Release build and preview test passed on iPhone 17 with iOS 27 without warnings.
+
+**Step 8 code review, verdict "Approve", no code findings.** The Release build and all 23 targeted tests passed independently. Temporary iPhone 17e checks verified both routes, grouping, search including no results, archived exercises, empty history and the chart changing from three workouts to two after deletion. The search check passed after correcting the temporary typing helper. The history fixture has less than three months of data, so All spans a shorter period than 3M.

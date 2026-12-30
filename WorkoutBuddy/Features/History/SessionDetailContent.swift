@@ -26,11 +26,13 @@ nonisolated struct SessionDetailContent: Equatable, Sendable {
     struct Section: Equatable, Sendable, Identifiable {
         /// The position of the exercise in the session. Not the exercise ID, which can be `nil` for several.
         var id: Int
-        /// Kept for phase 6's link to the progress screen. `nil` when the reference is gone.
+        /// `nil` when the reference is gone.
         var exerciseID: UUID?
         var name: String
         var rows: [SetRow]
         var volumeRecord: VolumeRecord?
+        /// A skipped exercise can still have progress from another finished workout.
+        var progressExerciseID: UUID?
     }
 
     var workoutName: String
@@ -75,13 +77,15 @@ nonisolated struct SessionDetailContent: Equatable, Sendable {
                 spokenText: "Session volume record, \(RecordMessages.spokenValue(value, locale: locale))")
         }
 
+        let progressIDs = Set(history.map(\.exerciseID))
         var sections: [Section] = []
         for entry in snapshot.entries {
             if sections.last?.id != entry.exerciseIndex {
                 let name = entry.exerciseID.flatMap { exerciseNames[$0] } ?? SessionMessages.fallbackExerciseName
                 sections.append(Section(
                     id: entry.exerciseIndex, exerciseID: entry.exerciseID, name: name, rows: [],
-                    volumeRecord: entry.exerciseID.flatMap { volumes[$0] }))
+                    volumeRecord: entry.exerciseID.flatMap { volumes[$0] },
+                    progressExerciseID: entry.exerciseID.flatMap { progressIDs.contains($0) ? $0 : nil }))
             }
             var row = Self.row(for: entry, locale: locale)
             if let kinds = badges.setKinds[entry.id] {

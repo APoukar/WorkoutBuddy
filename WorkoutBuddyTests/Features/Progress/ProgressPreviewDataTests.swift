@@ -5,6 +5,20 @@ import Testing
 
 @MainActor
 struct ProgressPreviewDataTests {
+    @Test func archivedAndActiveBenchPressBothHaveProgress() throws {
+        let preview = ProgressPreviewData.make()
+        let context = preview.container.mainContext
+        let dates = ProgressRules.lastDates(of: RecordsLibrary(context: context).performances())
+        let exercises = try context.fetch(FetchDescriptor<Exercise>()).filter { dates[$0.id] != nil }
+        let matches = ExerciseGrouping.grouped(exercises, matching: "bench").flatMap(\.exercises)
+        #expect(matches.map(\.name) == ["Bench Press", "Bench Press"])
+        #expect(matches.filter { !$0.isArchived }.map(\.id) == [preview.benchID])
+        let archived = try #require(matches.first { $0.isArchived })
+        let archivedDate = try #require(dates[archived.id])
+        let activeDate = try #require(dates[preview.benchID])
+        #expect(archivedDate < activeDate)
+    }
+
     @Test func previewExercisesCoverChartStates() {
         let now = Date.now
         let preview = ProgressPreviewData.make(now: now)

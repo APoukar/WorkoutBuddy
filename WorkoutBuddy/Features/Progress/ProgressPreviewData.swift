@@ -53,6 +53,10 @@ enum ProgressPreviewData {
             (56, 10, 65), (49, 8, 67.5), (42, 12, 55), (35, 9, 65),
             (26, 10, 67.5), (19, 8, 70), (12, 10, 70), (4, 8, 75),
         ]
+        // The list distinguishes two exercises with the same name by archive status.
+        let archived = Exercise(name: bench.name, muscleGroup: bench.muscleGroup, isCustom: true, isArchived: true)
+        context.insert(archived)
+        add(archived, to: session(push, daysAgo: 260), reps: 10, kg: 30)
         for workout in workouts {
             let pushDay = session(push, daysAgo: workout.daysAgo)
             add(bench, to: pushDay, reps: workout.reps, kg: workout.kg)

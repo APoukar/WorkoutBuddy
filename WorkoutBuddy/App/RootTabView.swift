@@ -57,7 +57,7 @@ struct RootTabView: View {
                 HistoryView()
             }
             Tab("Progress", systemImage: "chart.line.uptrend.xyaxis") {
-                placeholder("Progress", systemImage: "chart.line.uptrend.xyaxis")
+                ProgressTabView()
             }
             Tab("Settings", systemImage: "gearshape") {
                 SettingsView()
@@ -82,10 +82,6 @@ struct RootTabView: View {
             Text(pending.message)
         }
         .errorAlert($error, message: SessionMessages.failureMessage(for:))
-    }
-
-    private func placeholder(_ title: LocalizedStringKey, systemImage: String) -> some View {
-        ContentUnavailableView(title, systemImage: systemImage, description: Text("Coming soon."))
     }
 
     // MARK: Recovery

@@ -71,6 +71,8 @@ nonisolated enum UITestingContract {
         static let kgControl = "session.kg"
         /// The session detail's Delete toolbar button (the confirmation alert has a button with the same label).
         static let historyDeleteSession = "history.detail.delete"
+        /// The zero-based position keeps repeated Show Progress links distinct even for equal names.
+        static func historyShowProgress(section: Int) -> String { "history.detail.progress.\(section)" }
     }
 
     /// The spoken forms XCUITest sees as labels and values (it matches what VoiceOver gets, not the visible text).

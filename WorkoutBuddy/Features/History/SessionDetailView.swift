@@ -9,6 +9,9 @@ struct SessionDetailView: View {
     let sessionID: UUID
     /// Called after a successful delete, so the caller can pop this screen.
     let onDeleted: () -> Void
+    /// A saved workout on another tab may unlock progress for a previously skipped exercise.
+    var finishedIDs: [UUID] = []
+    @State private var loadedIDs: [UUID] = []
 
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -55,6 +58,7 @@ struct SessionDetailView: View {
         }
         .errorAlert($error, message: SessionMessages.failureMessage(for:))
         .onAppear(perform: reload)
+        .onChange(of: finishedIDs) { reload() }
     }
 
     private func list(_ content: SessionDetailContent) -> some View {
@@ -84,6 +88,11 @@ struct SessionDetailView: View {
                         Text(record.text)
                             .font(.subheadline)
                             .accessibilityLabel(record.spokenText)
+                    }
+                    if let id = section.progressExerciseID {
+                        NavigationLink("Show Progress", value: HistoryRoute.exercise(id))
+                            .accessibilityLabel("Show \(section.name) progress")
+                            .accessibilityIdentifier(UITestingContract.Identifier.historyShowProgress(section: section.id))
                     }
                 }
             }
@@ -143,7 +152,7 @@ struct SessionDetailView: View {
         let sessions = SessionLibrary(context: context)
         // Saved sets are immutable, but the names may have changed on another tab.
         let names = sessions.exerciseNames(of: session)
-        if let content, content.workoutName == HistoryMessages.workoutName(session.workout?.name),
+        if loadedIDs == finishedIDs, let content, content.workoutName == HistoryMessages.workoutName(session.workout?.name),
             content.sections.allSatisfy({ section in
                 section.name == (section.exerciseID.flatMap { names[$0] } ?? SessionMessages.fallbackExerciseName)
             }) {
@@ -152,6 +161,7 @@ struct SessionDetailView: View {
         let snapshot = sessions.snapshot(of: session)
         let exerciseIDs = Set(snapshot.entries.compactMap(\.exerciseID))
         let history = RecordsLibrary(context: context).performances(exerciseIDs: exerciseIDs)
+        loadedIDs = finishedIDs
         content = SessionDetailContent(
             snapshot, workoutName: session.workout?.name, exerciseNames: names,
             sessionID: sessionID, history: history)

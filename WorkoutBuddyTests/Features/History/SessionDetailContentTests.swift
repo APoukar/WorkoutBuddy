@@ -220,6 +220,30 @@ struct SessionDetailContentTests {
         #expect(sections[1].volumeRecord == nil)
     }
 
+    @Test func progressLinkUsesAllHistoryIncludingLaterBodyweightSets() {
+        let session = UUID(), bench = UUID(), crunch = UUID(), skipped = UUID()
+        let snapshot = SessionSnapshot(
+            startedAt: start, endedAt: start + 900, status: .completed, exerciseCount: 4,
+            entries: [
+                entry(0, 0, id: bench, planned: (10, 50), actual: (10, 50)),
+                entry(1, 0, id: crunch, planned: (15, 0), status: .skipped),
+                entry(2, 0, id: skipped, planned: (10, 30), status: .skipped),
+                entry(3, 0, id: nil, planned: (10, 20), actual: (10, 20)),
+            ])
+        var history = ExercisePerformance.performances(of: snapshot, sessionID: session)
+        func links() -> [UUID?] {
+            SessionDetailContent(
+                snapshot, workoutName: nil, exerciseNames: [crunch: "Crunch", skipped: "Crunch"],
+                sessionID: session, history: history
+            ).sections.map(\.progressExerciseID)
+        }
+        #expect(links() == [bench, nil, nil, nil])
+        history.append(ExercisePerformance(
+            exerciseID: crunch, sessionID: UUID(), startedAt: start + 86400,
+            sets: [.init(id: UUID(), reps: 15, kg: 0)]))
+        #expect(links() == [bench, crunch, nil, nil])
+    }
+
     // MARK: Sections
 
     @Test func sectionsFollowTheSessionOrderAndNames() {
