@@ -11,7 +11,7 @@
 - The charts open on **3M**.
 - Every architect finding accepted as recommended (log at the end).
 
-**Status (2026-12-30):** Steps 1–4 implemented and reviewed. The user passed all step 5 manual checks, including both cross-tab renames. No rename follow-up needed. Step 5b approved with Records Achieved after all exercises. Next is step 6.
+**Status (2026-12-30):** Steps 1–4 implemented and reviewed. The user passed all step 5 manual checks, including both cross-tab renames. No rename follow-up needed. Step 5b approved with Records Achieved after all exercises. Step 6 approved. Next is step 7.
 
 ## Parts and sessions
 Like phases 4 and 5, two parts, one after the other:
@@ -160,3 +160,5 @@ The main session only orchestrates and writes no Swift app or test code. Per ste
 **Step 4 badge refinement.** The trophy and semibold PR caption share the primary foreground on the existing quaternary capsule. The trophy scales from 11 pt with Dynamic Type. The gap is 4 pt, with 8 pt horizontal and 4 pt vertical padding.
 
 **Step 5b code review, verdict "Approve", no findings.** All 44 targeted tests and Release passed on the independent rerun. The iPhone 17e check confirmed that the saved 70 kg workout lists all four records after the last exercise as requested in the layout revision, the PR badge and volume line remain, and the tied workout has no records section.
+
+**Step 6 code review, verdict "Approve", no findings.** The Debug build and both runs of the 11 targeted tests passed on iPhone 17 with iOS 27. For step 7, pass one exercise’s performances to `ExerciseProgressContent`. Each point carries all three rounded metrics. The range filters the points and determines the chart domain and workout count. The four record rows always cover the full history.
