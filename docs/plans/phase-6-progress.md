@@ -11,7 +11,7 @@
 - The charts open on **3M**.
 - Every architect finding accepted as recommended (log at the end).
 
-**Status (2026-11-14):** plan written and reviewed (11 findings, all accepted); nothing implemented yet.
+**Status (2026-12-30):** Steps 1–4 implemented and reviewed. Next is the step 5 manual check.
 
 ## Parts and sessions
 Like phases 4 and 5, two parts, one after the other:
@@ -122,6 +122,7 @@ The main session only orchestrates and writes no Swift app or test code. Per ste
 ## Verification
 - Each step: the build, the step's unit suites on iPhone 17 / iOS 27.0, the Release build where noted, and the `code-reviewer` review (runtime checks in steps 4 and 8). Full unit and UI suites on GitHub CI with the phase PR.
 - **Manual check part A (user, iPhone 17 / iOS 27 simulator, `history` scenario):** finish a workout with a heavier bench set → the summary lists the new records; Back to Workout, lower the weight in review → the record rows update; Save → the detail shows the same records as badges, with VoiceOver text; a workout matching the old best shows no records; a first-ever exercise shows none; delete the record session → the earlier session's badges are unchanged and nothing dangles.
+  - Leave a session detail open in History. Rename its workout in Workouts and an exercise in Settings → Exercises. Return to History without reopening the session. Check that both names update and the badges stay the same. Add a follow-up only if the issue reproduces.
 - **Manual check part B (user):** Progress tab lists only exercises with completed sets, grouped, searchable; an archived exercise still listed with "Archived"; the progress screen's charts at 3M by default, 1M / 6M / 1Y / All change the axis and the "N workouts" line; Records show values and dates; Show Progress from the detail; Czech region shows "62,5 kg"; accessibility text size; VoiceOver on a chart reads each session once with its date and value.
 
 ## Review decisions
@@ -148,3 +149,7 @@ The main session only orchestrates and writes no Swift app or test code. Per ste
 1. [Minor] The `exerciseIDs` filter ran after every session's snapshot was built → **fixed**: sessions without a requested exercise are skipped before their snapshot, and an empty set returns `[]` at once.
 
 **Step 3 code review, verdict "Approve", no findings.** 22 tests passed (`RecordMessagesTests`, `SessionSummaryContentTests`); Debug and Release builds clean. Runtime check on iPhone 17e / iOS 27 with the `history` scenario: a 10 × 70 Bench Press set lists four rows (70 kg, est. 1RM 93.3, set volume 700, session volume 1,200 kg), a tie lists none, a relaunch after a kill on the summary shows the same rows, and a second workout in the same run compares against the one just saved (each workout gets a fresh `ActiveSessionView`). Implementer's choices, **accepted**: `SessionSummaryContent` takes the snapshot, session ID, history and names as defaulted init parameters; the rows are built in `RecordMessages.rows(for:among:names:locale:)`.
+
+**Step 4 code review, verdict "Approve", no outstanding findings.** 21 tests passed (`SessionDetailContentTests`, `HistoryPreviewDataTests`). Debug and Release builds passed, with Xcode module cache warnings in Release. The iPhone 17e history scenario showed a PR on 10 × 70 kg, a 1,200 kg Bench Press session volume record, no badge for a tie, and the original 1,100 kg record after deletion. The view reuses loaded content when names are unchanged. Cross-tab renaming remains a step 5 manual check.
+
+**Step 4 badge refinement.** The trophy and semibold PR caption share the primary foreground on the existing quaternary capsule. The trophy scales from 11 pt with Dynamic Type. The gap is 4 pt, with 8 pt horizontal and 4 pt vertical padding.

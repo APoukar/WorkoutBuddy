@@ -154,6 +154,37 @@ struct SessionDetailContentTests {
         #expect(row.primaryText == "10 × 22,5\u{00A0}kg")
     }
 
+    // MARK: Personal records
+
+    @Test func recordsBelongToTheirSetAndExercise() {
+        let bench = UUID(), session = UUID()
+        let snapshot = SessionSnapshot(
+            startedAt: start, endedAt: start + 900, status: .completed, exerciseCount: 2,
+            entries: [
+                entry(0, 0, id: bench, planned: (10, 50), actual: (10, 50)),
+                entry(0, 1, id: bench, planned: (10, 60), actual: (10, 65)),
+                entry(1, 0, id: UUID(), planned: (10, 80), actual: (10, 80)),
+            ])
+        let earlier = ExercisePerformance(
+            exerciseID: bench, sessionID: UUID(), startedAt: start - 86400,
+            sets: [.init(id: UUID(), reps: 10, kg: 60)])
+        let history = [earlier] + ExercisePerformance.performances(of: snapshot, sessionID: session)
+        let sections = SessionDetailContent(
+            snapshot, workoutName: nil, exerciseNames: [:], sessionID: session, history: history, locale: enUS
+        ).sections
+        let rows = sections[0].rows
+        #expect(rows[0].recordKinds.isEmpty)
+        #expect(rows[1].recordKinds == [.heaviestWeight, .estimatedOneRepMax, .bestSetVolume])
+        #expect(rows[1].spokenText == "Set 2, 10 reps at 65 kilograms, planned 10 reps at 60 kilograms"
+            + ", personal record: heaviest weight, best estimated one-rep max, best set volume")
+        #expect(sections[0].volumeRecord?.text == "Session volume record · 1,150\u{00A0}kg")
+        #expect(sections[0].volumeRecord?.spokenText == "Session volume record, 1,150 kilograms")
+
+        // The second exercise has no previous session, so it only sets a baseline.
+        #expect(sections[1].rows[0].recordKinds.isEmpty)
+        #expect(sections[1].volumeRecord == nil)
+    }
+
     // MARK: Sections
 
     @Test func sectionsFollowTheSessionOrderAndNames() {
