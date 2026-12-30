@@ -11,7 +11,7 @@
 - The charts open on **3M**.
 - Every architect finding accepted as recommended (log at the end).
 
-**Status (2026-12-30):** Steps 1–4 implemented and reviewed. The user passed all step 5 manual checks, including both cross-tab renames. No rename follow-up needed. Step 5b approved with Records Achieved after all exercises. Step 6 approved. Next is step 7.
+**Status (2026-12-30):** Steps 1–4 implemented and reviewed. The user passed all step 5 manual checks, including both cross-tab renames. No rename follow-up needed. Step 5b approved with Records Achieved after all exercises. Step 6 approved. Step 7 approved with individual chart cards. Next is step 8.
 
 ## Parts and sessions
 Like phases 4 and 5, two parts, one after the other:
@@ -162,3 +162,9 @@ The main session only orchestrates and writes no Swift app or test code. Per ste
 **Step 5b code review, verdict "Approve", no findings.** All 44 targeted tests and Release passed on the independent rerun. The iPhone 17e check confirmed that the saved 70 kg workout lists all four records after the last exercise as requested in the layout revision, the PR badge and volume line remain, and the tied workout has no records section.
 
 **Step 6 code review, verdict "Approve", no findings.** The Debug build and both runs of the 11 targeted tests passed on iPhone 17 with iOS 27. For step 7, pass one exercise’s performances to `ExerciseProgressContent`. Each point carries all three rounded metrics. The range filters the points and determines the chart domain and workout count. The four record rows always cover the full history.
+
+**Step 7 initial code review, verdict "Approve with fixes".** Debug and Release passed. The preview test passed twice. A temporary iPhone 17e navigation harness showed the screen in light and dark modes, all ranges, one workout, bodyweight and an empty period. The reviewer flagged missing 0 kg labels for all-zero charts and suggested matching the empty card spacing to the chart group. Both fixes accepted by the user.
+
+**Step 7 layout revision.** Each metric has its own card. The empty-period message uses the same spacing and rounded corners. All-zero charts show an explicit 0 kg axis label. The iPhone 17e screenshot run covered light and dark modes, the records list, bodyweight and an empty period.
+
+**Step 7 follow-up review, verdict "Approve".** Both findings resolved. Independent Release build and preview test passed on iPhone 17 with iOS 27 without warnings.
