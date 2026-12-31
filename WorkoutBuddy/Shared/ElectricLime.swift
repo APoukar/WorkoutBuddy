@@ -1,5 +1,9 @@
 import SwiftUI
 
+extension EnvironmentValues {
+    @Entry var usesLimeControls = false
+}
+
 enum ElectricLime {
     static let background = Color(red: 29/255, green: 31/255, blue: 36/255)
     static let card = Color(red: 48/255, green: 50/255, blue: 57/255)

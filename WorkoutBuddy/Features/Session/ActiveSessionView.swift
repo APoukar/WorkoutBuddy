@@ -206,6 +206,7 @@ struct ActiveSessionView: View {
                 workoutName: workoutName,
                 timer: timer,
                 setID: entry.id,
+                progress: snapshot.exerciseProgress(at: index),
                 exerciseName: entry.exerciseID.flatMap { names[$0] } ?? SessionMessages.fallbackExerciseName,
                 position: SessionMessages.position(of: index, in: snapshot),
                 spokenPosition: SessionMessages.spokenPosition(of: index, in: snapshot),

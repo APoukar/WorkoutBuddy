@@ -32,6 +32,7 @@ extension View {
 }
 
 private struct BottomActionBar<Bar: View>: ViewModifier {
+    @Environment(\.usesLimeControls) private var lime
     let bar: Bar
 
     func body(content: Content) -> some View {
@@ -46,6 +47,7 @@ private struct BottomActionBar<Bar: View>: ViewModifier {
         VStack(spacing: 8) { bar }
             .padding()
             .frame(maxWidth: .infinity)
+            .background(lime ? ElectricLime.background : Color.clear)
             .accessibilityHiddenWhenCovered()
     }
 }

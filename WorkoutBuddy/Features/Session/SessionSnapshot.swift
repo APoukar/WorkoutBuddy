@@ -45,6 +45,15 @@ nonisolated struct SessionSnapshot: Equatable, Sendable {
 
     // MARK: Structure
 
+    struct ExerciseProgress: Equatable, Sendable {
+        let highlighted: Int
+        let total: Int
+    }
+
+    func exerciseProgress(at index: Int) -> ExerciseProgress {
+        ExerciseProgress(highlighted: entries[index].exerciseIndex + 1, total: exerciseCount)
+    }
+
     func setCount(ofExercise exerciseIndex: Int) -> Int {
         entries.filter { $0.exerciseIndex == exerciseIndex }.count
     }

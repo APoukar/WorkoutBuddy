@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 
 /// The scrolling content shared by the set screen and the set review: the exercise name, the position
-/// line, the large reps and kg controls and two slots (under the position line: the Previous Set button
-/// or the status badge; under the controls: the "Next" preview or Mark as Skipped). The caller owns the
+/// line, the large reps and kg controls and two slots (under the position line: the optional review
+/// status badge; under the controls: the "Next" preview or Mark as Skipped). The caller owns the
 /// reps and kg and adds its own bottom bar. Swipes attach to the scrolling content and are off while a
 /// text field is being edited.
 struct SetEditorContent<BelowPosition: View, Footer: View>: View {
@@ -16,11 +16,12 @@ struct SetEditorContent<BelowPosition: View, Footer: View>: View {
     @ViewBuilder let belowPosition: BelowPosition
     @ViewBuilder let footer: Footer
 
+    @Environment(\.usesLimeControls) private var lime
     @State private var isEditing = false
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: lime ? 34 : 24) {
                 VStack(alignment: .leading, spacing: 12) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(exerciseName)
@@ -28,7 +29,7 @@ struct SetEditorContent<BelowPosition: View, Footer: View>: View {
                             .accessibilityAddTraits(.isHeader)
                         Text(position)
                             .font(.title3)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(lime ? ElectricLime.secondaryText : Color.secondary)
                             .accessibilityLabel(spokenPosition)
                             .reviewAccessibilityActions(navigation)
                     }

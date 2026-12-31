@@ -1,8 +1,8 @@
 # Phase 9 — Electric Lime
 
-**Resume here.** The user chose Electric Lime revision 2. Step 1 complete. The user accepted the result and approved the commit including the plan and reference images. Branch `phase-9-electric-lime` starts at `origin/main` e4cf4f2 (phase 6 PR #8). Phase 9 is a working number to avoid colliding with export (7) and the iOS 27 target change (8). Neither is a prerequisite. Check the actual deployment target before using newer APIs.
+**Resume here.** The user chose Electric Lime revision 2. Step 1 committed as bdb174f. Step 2 complete. The reviewer approved the fixes and the user accepted the result and approved the commit. Branch `phase-9-electric-lime` starts at `origin/main` e4cf4f2 (phase 6 PR #8). Phase 9 is a working number to avoid colliding with export (7) and the iOS 27 target change (8). Neither is a prerequisite. Check the actual deployment target before using newer APIs.
 
-**Next action** — resume with step 2 (active set). The existing AGENTS.md edit predates this branch and is unrelated. Architecture review waived by the user for the handoff. The user requested implementation on 2026-12-31.
+**Next action** — resume with step 3 (rest and pause). The existing AGENTS.md edit predates this branch and is unrelated. Architecture review waived by the user for the handoff. The user requested implementation on 2026-12-31.
 
 ## Step 1 evidence — 2026-12-31
 
@@ -11,6 +11,14 @@
 - Simulator captures in `/tmp/lime-final-templates.png`, `/tmp/lime-final-empty.png`, `/tmp/lime-final-workoutList.png` (AX5), `/tmp/lime-light.png` (AX5, light system appearance). Full heading and separated cards visible. Manual VoiceOver, edit/back and swipe-delete checks were left to the user.
 - The user approved both review fixes. Use the iOS-provided Avenir Next Condensed Heavy Italic for the heading, scaled relative to large title. The scrolling test now checks the long-name row is initially unreachable and becomes hittable before tapping.
 - The targeted test build passed on iPhone 17 / iOS 27.0, with 1/1 passing in `/tmp/LimeRecheck.xcresult`. Updated standard and AX5 captures `/tmp/lime-fixed-templates.png` and `/tmp/lime-fixed-workoutList.png` show the full italic heading. The original reviewer rechecked and approved both fixes with no remaining findings.
+
+## Step 2 evidence — 2026-12-31
+
+- The active set uses a scoped dark palette, the existing elapsed timer, a segmented bar through the current ordered exercise, larger editable numbers, a Next set card and pinned actions. Previous is absent until review is available. The card keeps the original spoken preview and final-set wording. The existing single-line workout name truncates visually at large sizes. Manual VoiceOver and device acceptance remain with the user.
+- iPhone 17 / iOS 27.0 test builds passed. `/tmp/Lime2Unit.xcresult` passed 80/80 (SessionSnapshotTests, SessionMessagesTests and doneWithoutRestOpensTheNextSet). Includes first/last positions, repeated exercise IDs and 120 exercises.
+- SessionFlowUITests and ReviewSetsUITests passed all 10 distinct tests across two runs. `/tmp/Lime2UI.xcresult` passed 10/11 including a temporary capture test. The new spoken-preview assertion assumed a static text element. After querying the exact accessibility label across element types, `/tmp/Lime2Flow.xcresult` passed 1/1 on the affected flow.
+- Final screenshots in `/tmp/Lime2Final/` — `first.png`, `middle.png`, `last.png`, `bodyweight.png`, `large.png`, `largeScrolled.png`. Initial capture runner terminated on launch and succeeded on retry. Final captures show increased spacing and a solid background behind the pinned controls at AX5. The temporary capture harness was removed.
+- The user approved the hit-area fix. Pause and all four step buttons now define circular hit areas inside their framed labels. The new near-edge tap test passed 1/1 on iPhone 17, iOS 27.0 in `/tmp/Lime2Edge.xcresult`. The original reviewer rechecked and approved with no remaining findings.
 
 ## Visual target
 

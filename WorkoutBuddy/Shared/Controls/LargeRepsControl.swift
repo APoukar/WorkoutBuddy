@@ -9,6 +9,7 @@ struct LargeRepsControl: View {
     @Binding var reps: Int
     var label = "Reps"
 
+    @Environment(\.usesLimeControls) private var lime
     @State private var text = ""
     @State private var isFocused = false
 
@@ -26,7 +27,7 @@ struct LargeRepsControl: View {
                 accessibilityLabel: label,
                 alignment: .center,
                 keyboardType: .numberPad,
-                fontConfiguration: .largeValue
+                fontConfiguration: lime ? .activeSetValue : .largeValue
             )
             .frame(minWidth: 60, maxWidth: .infinity)
         }

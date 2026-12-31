@@ -10,6 +10,34 @@ nonisolated final class SessionFlowUITests: XCTestCase {
     }
 
     @MainActor
+    func testSetButtonsRespondNearCircleEdges() {
+        let app = launch(scenario: UITestingContract.Scenario.templates)
+        app.startWorkout(named: UITestingContract.Workout.longRests)
+        app.assertSetScreen(
+            exercise: "Bench Press",
+            position: UITestingContract.Spoken.position(exercise: 1, of: 2, set: 1, of: 2))
+
+        // Tap above each glyph, inside the top edge of its circle.
+        func tapNearEdge(_ button: XCUIElement) {
+            XCTAssertTrue(button.waitUntilSettledOrPresent())
+            button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
+        }
+
+        let reps = ValueControl(identifier: UITestingContract.Identifier.repsControl, in: app.setScreen)
+        let kg = ValueControl(identifier: UITestingContract.Identifier.kgControl, in: app.setScreen)
+        tapNearEdge(reps.control.buttons["Add"])
+        XCTAssertEqual(reps.value, "11")
+        tapNearEdge(reps.control.buttons["Remove"])
+        XCTAssertEqual(reps.value, "10")
+        tapNearEdge(kg.control.buttons["Remove"])
+        XCTAssertEqual(kg.value, "57.5 kilograms")
+        tapNearEdge(kg.control.buttons["Add"])
+        XCTAssertEqual(kg.value, "60 kilograms")
+        tapNearEdge(app.setScreen.buttons["Pause"])
+        XCTAssertTrue(app.pausedLayer.waitForExistence(timeout: defaultTimeout))
+    }
+
+    @MainActor
     func testDoneRestAutoAdvanceToSummaryAndSave() {
         let app = launch(scenario: UITestingContract.Scenario.templates)
         app.startWorkout(named: UITestingContract.Workout.shortRests)
@@ -17,6 +45,8 @@ nonisolated final class SessionFlowUITests: XCTestCase {
         app.assertSetScreen(
             exercise: "Bench Press",
             position: UITestingContract.Spoken.position(exercise: 1, of: 2, set: 1, of: 2))
+        XCTAssertFalse(app.setScreen.buttons[UITestingContract.Spoken.previousSet].exists)
+        XCTAssertTrue(app.setScreen.descendants(matching: .any)["Next: set 2, 8 reps at 62.5 kilograms"].exists)
         app.setScreen.buttons[UITestingContract.Identifier.setDone].tapSettled()
 
         // 10 s rest: the second Bench Press set opens by itself.
@@ -26,12 +56,14 @@ nonisolated final class SessionFlowUITests: XCTestCase {
             position: UITestingContract.Spoken.position(exercise: 1, of: 2, set: 2, of: 2),
             timeout: autoAdvanceTimeout)
         XCTAssertFalse(app.restScreen.exists)
+        XCTAssertTrue(app.setScreen.buttons[UITestingContract.Spoken.previousSet].isHittable)
 
         // 0 s rest: the next exercise opens straight away, without a rest screen.
         app.setScreen.buttons[UITestingContract.Identifier.setDone].tapSettled()
         app.assertSetScreen(
             exercise: "Overhead Press",
             position: UITestingContract.Spoken.position(exercise: 2, of: 2, set: 1, of: 1))
+        XCTAssertTrue(app.setScreen.descendants(matching: .any)["Last set"].exists)
 
         // The last set goes straight to the summary.
         app.setScreen.buttons[UITestingContract.Identifier.setDone].tapSettled()

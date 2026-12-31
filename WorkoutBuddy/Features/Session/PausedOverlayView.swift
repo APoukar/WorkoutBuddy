@@ -65,6 +65,7 @@ struct PausedOverlayView: View {
             workoutName: "Push Day",
             timer: ElapsedTimerInfo(startedAt: .now.addingTimeInterval(-754), pausedDuration: 0, pausedAt: .now),
             setID: UUID(),
+            progress: .init(highlighted: 1, total: 3),
             exerciseName: "Bench Press",
             position: "Exercise 1 of 3 · Set 1 of 3",
             spokenPosition: "Exercise 1 of 3, set 1 of 3",
