@@ -291,7 +291,7 @@ struct SessionLibrary {
 
     /// Deletes a session that is still in progress (running, or finished and waiting for Save); the
     /// cascade removes its exercises and sets. Does nothing on a saved session: deleting one from
-    /// History is a separate operation (phase 5, with the personal-record recalculation in phase 6).
+    /// History is a separate operation (records are derived from history, so deleting needs no recalculation).
     func discard(_ session: WorkoutSession) throws {
         guard session.status == .inProgress else { return }
         try commit { context.delete(session) }
@@ -353,7 +353,7 @@ struct SessionLibrary {
 
     /// Marks the sets still pending as not performed, then sets the final status: ended early if any set
     /// was left not performed, else completed. Saved sessions never have pending sets.
-    /// Phase 6 adds personal-record detection here.
+    /// Personal records are derived from history when shown, so nothing is needed here.
     private func finalize(_ session: WorkoutSession) {
         markPendingNotPerformed(session)
         let snapshot = snapshot(of: session)

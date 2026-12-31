@@ -35,6 +35,7 @@ nonisolated struct HistoryDay: Hashable, Comparable, Sendable {
 
 /// A screen of the History tab's navigation stack.
 nonisolated enum HistoryRoute: Hashable, Sendable {
+    case exercise(UUID)
     case day(HistoryDay)
     case session(UUID)
 }

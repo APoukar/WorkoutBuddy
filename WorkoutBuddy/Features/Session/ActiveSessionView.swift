@@ -22,6 +22,9 @@ struct ActiveSessionView: View {
     @State private var reviewedID: UUID?
     /// Where the review layer's next content comes from (see `ReviewSlideTransition`).
     @State private var slide = ReviewSlideDirection()
+    /// The performances of the finished sessions, loaded once when the workout appears: history can't change
+    /// while the full-screen workout is up. The summary's New Records compare against it.
+    @State private var history: [ExercisePerformance] = []
 
     init(sessionID: UUID) {
         self.sessionID = sessionID
@@ -54,6 +57,7 @@ struct ActiveSessionView: View {
         .task(id: snapshot?.autoAdvanceDeadline) {
             if let endsAt = snapshot?.autoAdvanceDeadline { await autoAdvance(endsAt: endsAt) }
         }
+        .task { history = RecordsLibrary(context: context).performances() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { settleExpiredRest() }
         }
@@ -243,7 +247,9 @@ struct ActiveSessionView: View {
             let newestReviewable = snapshot.previousReviewIndex(from: nil).map { snapshot.entries[$0].id }
             SessionSummaryView(
                 workoutName: workoutName,
-                content: SessionSummaryContent(SessionStats(snapshot, now: now)),
+                content: SessionSummaryContent(
+                    SessionStats(snapshot, now: now), snapshot: snapshot, sessionID: sessionID, history: history,
+                    names: names),
                 onSave: { run("Save workout") { try $0.save($1) } },
                 onDiscard: { confirmation = .discard },
                 onBackToWorkout: { run("Back to workout") { try $0.backToWorkout(in: $1) } },

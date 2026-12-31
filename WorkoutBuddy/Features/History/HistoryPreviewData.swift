@@ -14,6 +14,8 @@ enum HistoryPreviewData {
         let container: ModelContainer
         /// "Push Day", completed, the evening of two on the same day.
         let completedID: UUID
+        /// "Push Day" with all four records on Bench Press.
+        let recordsID: UUID
         /// "Legs", ended early: a changed set, a skipped set and a not-performed set.
         let endedEarlyID: UUID
         /// "Core", completed, with a Bodyweight set; its template is soft-deleted.
@@ -74,6 +76,12 @@ enum HistoryPreviewData {
         try? library.completeSet(in: evening, setID: ids[1], reps: 8, kg: 40, now: evening.startedAt.addingTimeInterval(1000))
         save(evening)
 
+        let records = session("Push Day", at: day(0, hour: 8))
+        ids = library.snapshot(of: records).entries.map(\.id)
+        try? library.completeSet(in: records, setID: ids[0], reps: 10, kg: 70, now: records.startedAt.addingTimeInterval(300))
+        try? library.completeSet(in: records, setID: ids[1], reps: 8, kg: 40, now: records.startedAt.addingTimeInterval(800))
+        save(records)
+
         // Only now: a soft-deleted template and an archived exercise.
         if let template = WorkoutPreviewData.workout(named: "Core", in: container) {
             try? WorkoutLibrary(context: context).softDelete(template)
@@ -83,7 +91,7 @@ enum HistoryPreviewData {
         }
 
         return Preview(
-            container: container, completedID: evening.id, endedEarlyID: legs.id, bodyweightID: core.id,
+            container: container, completedID: evening.id, recordsID: records.id, endedEarlyID: legs.id, bodyweightID: core.id,
             sessionIDs: ((try? HistoryLibrary(context: context).finishedSessions()) ?? []).map(\.id))
     }
 }

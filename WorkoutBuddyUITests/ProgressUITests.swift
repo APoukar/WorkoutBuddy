@@ -1,0 +1,96 @@
+import XCTest
+
+nonisolated final class ProgressUITests: XCTestCase {
+    private typealias Progress = UITestingContract.Progress
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    @MainActor
+    func testNewRecordsSurviveSaveAndOpenFromHistory() throws {
+        try skipNearMidnight()
+        let app = launch(scenario: UITestingContract.Scenario.records)
+        app.assertSummary(title: UITestingContract.Spoken.workoutComplete)
+        for label in [Progress.newRecords] + Progress.summaryRows {
+            assertListLabel(label, in: app)
+        }
+        app.summaryLayer.buttons["Save"].tapSettled()
+        app.assertNoSessionLayer()
+
+        app.openHistoryTab()
+        app.waitForDayCell(.now, enabled: true).tapSettled()
+        app.dayListRows.element(boundBy: 2).tapSettled()
+        app.assertDetail()
+        assertListLabel(Progress.recordSet, in: app)
+        let link = app.buttons[UITestingContract.Identifier.historyShowProgress(section: 0)]
+        XCTAssertTrue(link.waitForExistence(timeout: defaultTimeout))
+        XCTAssertEqual(link.label, Progress.showBench)
+        link.tapSettled()
+        XCTAssertTrue(app.navigationBars[Progress.bench].waitForExistence(timeout: defaultTimeout))
+        assertListLabel(Progress.weightRecord(on: .now), in: app)
+    }
+
+    @MainActor
+    func testSearchAndChangeBenchPressRange() throws {
+        try skipNearMidnight()
+        let app = launch(scenario: UITestingContract.Scenario.records)
+        app.assertSummary(title: UITestingContract.Spoken.workoutComplete)
+        app.summaryLayer.buttons["Save"].tapSettled()
+        app.assertNoSessionLayer()
+        app.tabBars.buttons[Progress.tab].tapSettled()
+        let overhead = app.collectionViews.buttons[Progress.overhead]
+        XCTAssertTrue(overhead.waitForExistence(timeout: defaultTimeout))
+        let search = app.searchFields.firstMatch
+        if !search.waitForExistence(timeout: 3) { app.swipeDown() }
+        search.tapSettled()
+        app.dismissKeyboardIntroductionIfPresent()
+        search.typeSlowly("Bench")
+        XCTAssertTrue(overhead.waitForNonExistence())
+        let beforeOpening = Date.now
+        app.collectionViews.buttons[Progress.bench].tapSettled()
+
+        let ranges = app.segmentedControls.buttons
+        XCTAssertTrue(ranges["3M"].waitForExistence(timeout: defaultTimeout))
+        XCTAssertTrue(ranges["3M"].isSelected)
+        assertWorkoutCount(in: app, since: beforeOpening, months: 3)
+
+        // Probe Swift Charts accessibility separately. The range assertion uses the visible summary.
+        let point = app.descendants(matching: .any).matching(NSPredicate(
+            format: "label == %@ AND value == %@", Progress.shortDate(Progress.olderSession(now: .now)),
+            "55 kilograms")).firstMatch
+        let readable = point.exists
+        XCTContext.runActivity(named: "Older max weight point readable by XCUITest: \(readable)") { _ in }
+
+        for months in [1, 3] {
+            let beforeTap = Date.now
+            ranges["\(months)M"].tapSettled()
+            assertWorkoutCount(in: app, since: beforeTap, months: months)
+        }
+    }
+
+    /// Lists build rows lazily. Match by label across both text and combined accessibility elements.
+    @MainActor
+    private func assertListLabel(_ label: String, in app: XCUIApplication) {
+        let row = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+        for _ in 0..<4 where !row.exists { app.collectionViews.firstMatch.swipeUp() }
+        XCTAssertTrue(row.waitForExistence(timeout: defaultTimeout), "Missing \(label)")
+    }
+
+    /// The previous month's 15th isn't always in 1M. Just after midnight, today's second and third
+    /// starts are still in the future. Allow either count if navigation crosses 00:30 or 00:40.
+    @MainActor
+    private func assertWorkoutCount(in app: XCUIApplication, since before: Date, months: Int) {
+        let calendar = UITestingContract.History.testCalendar
+        let fifteenth = UITestingContract.History.previousMonthFifteenth(now: before)
+        let previousMonth = calendar.date(byAdding: .month, value: -1, to: before)!
+        let olderCount = months == 3 ? 2 : (fifteenth >= calendar.startOfDay(for: previousMonth) ? 1 : 0)
+        func count(at date: Date) -> Int {
+            let elapsed = date.timeIntervalSince(calendar.startOfDay(for: date))
+            return olderCount + [0.0, 1800, 2400].filter { $0 <= elapsed }.count
+        }
+        let labels = (count(at: before)...count(at: .now)).map { $0 == 1 ? "1 workout" : "\($0) workouts" }
+        let summary = app.staticTexts.matching(NSPredicate(format: "label IN %@", labels)).firstMatch
+        XCTAssertTrue(summary.waitForExistence(timeout: defaultTimeout), "Expected \(labels) in \(months)M")
+    }
+}

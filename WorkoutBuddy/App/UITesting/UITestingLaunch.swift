@@ -12,6 +12,7 @@ nonisolated struct UITestingLaunch: Equatable, Sendable {
         case nothingDone
         case onSummary
         case history
+        case records
     }
 
     enum Store: String, Sendable {

@@ -13,11 +13,15 @@ struct HistoryPreviewDataTests {
         #expect(finished.map(\.id) == preview.sessionIDs)
         #expect(library.session(id: preview.endedEarlyID)?.status == .endedEarly)
         #expect(library.session(id: preview.completedID)?.status == .completed)
-        // Two sessions on the day before yesterday... on one day.
+        // Two sessions yesterday, one on each other day.
         let calendar = Calendar.current
         let days = finished.map { calendar.startOfDay(for: $0.startedAt) }
-        #expect(finished.count == 5)
-        #expect(Set(days).count == 4)
+        #expect(finished.count == 6)
+        #expect(Set(days).count == 5)
+        let history = RecordsLibrary(context: preview.container.mainContext).performances()
+        let badges = RecordRules.badges(for: preview.recordsID, in: history)
+        #expect(badges.setKinds.values.first == [.heaviestWeight, .estimatedOneRepMax, .bestSetVolume])
+        #expect(badges.sessionVolumeExerciseIDs.count == 1)
     }
 
     @Test func deletedTemplateAndArchivedExerciseStillShowNames() throws {

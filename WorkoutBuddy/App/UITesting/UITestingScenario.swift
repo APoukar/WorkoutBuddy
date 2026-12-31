@@ -36,8 +36,7 @@ enum UITestingScenario {
             ])
     }
 
-    /// Seeds the scenario into a store that already has the exercise seed. `now` is the launch time; running
-    /// sessions are dated a few minutes before it. Call it only on a fresh store.
+    /// Seeds the scenario into a store that already has the exercise seed. `now` is the launch time; call it only on a fresh store.
     static func seed(_ scenario: UITestingLaunch.Scenario, in container: ModelContainer, now: Date = .now) throws {
         if scenario == .empty { return }
 
@@ -76,15 +75,18 @@ enum UITestingScenario {
             try sessions.skipSet(in: session, setID: sets[0], now: at(240))
         case .onSummary:
             // All three sets done as planned, the workout finished and waiting for Save.
-            let session = try sessions.start(longRests, now: at(600))
-            let sets = sessions.snapshot(of: session).entries.map(\.id)
-            try sessions.completeSet(in: session, setID: sets[0], reps: 10, kg: 60, now: at(500))
-            try sessions.skipRest(in: session, now: at(495))
-            try sessions.completeSet(in: session, setID: sets[1], reps: 8, kg: 62.5, now: at(400))
-            try sessions.skipRest(in: session, now: at(395))
-            try sessions.completeSet(in: session, setID: sets[2], reps: 8, kg: 40, now: at(300))
-        case .history:
-            try seedHistory(longRests, sessions: sessions, now: now)
+            _ = try completeWorkout(longRests, sessions: sessions, start: at(600))
+        case .history, .records:
+            if scenario == .records {
+                let older = UITestingContract.Progress.olderSession(now: now, calendar: .current)
+                try saveBenchSession(longRests, sessions: sessions, start: older, kg: 55)
+            }
+            let anchor = max(Calendar.current.startOfDay(for: now), at(7200))
+            try seedHistory(longRests, sessions: sessions, now: now, anchor: anchor)
+            if scenario == .records {
+                // Even at midnight this starts after both saved workouts, so it beats their records.
+                _ = try completeWorkout(longRests, sessions: sessions, start: anchor.addingTimeInterval(2400), kg: 70)
+            }
         }
     }
 
@@ -94,33 +96,45 @@ enum UITestingScenario {
     /// they stay on today even right after midnight. Their actions may then come after `now`; `SessionLibrary`
     /// accepts any `now:`. The older one is on the previous month's 15th (that month always has one), in the
     /// evening, so it is always in the past.
-    private static func seedHistory(_ workout: Workout, sessions: SessionLibrary, now: Date) throws {
+    private static func seedHistory(_ workout: Workout, sessions: SessionLibrary, now: Date, anchor: Date) throws {
         let calendar = Calendar.current
-        let anchor = max(calendar.startOfDay(for: now), now.addingTimeInterval(-2 * 3600))
 
         // The 15th of the previous month: set 1 done with a changed kg, set 2 skipped, set 3 never reached.
         let fifteenth = UITestingContract.History.previousMonthFifteenth(now: now, calendar: calendar)
         let old = calendar.date(bySettingHour: 18, minute: 0, second: 0, of: fifteenth) ?? fifteenth
-        func fromOld(_ seconds: TimeInterval) -> Date { old.addingTimeInterval(seconds) }
-        let early = try sessions.start(workout, now: old)
-        var sets = sessions.snapshot(of: early).entries.map(\.id)
-        try sessions.completeSet(in: early, setID: sets[0], reps: 10, kg: 65, now: fromOld(120))
-        try sessions.skipRest(in: early, now: fromOld(125))
-        try sessions.skipSet(in: early, setID: sets[1], now: fromOld(200))
-        try sessions.endEarly(in: early, now: fromOld(260))
-        try sessions.save(early)
+        try saveBenchSession(workout, sessions: sessions, start: old, kg: 65)
 
-        // Two today, all sets done as planned (volume 1,420 kg): one at the anchor, one half an hour later.
+        // Two today, all sets done as planned (volume 1,420 kg).
         for offset: TimeInterval in [0, 1800] {
-            func at(_ seconds: TimeInterval) -> Date { anchor.addingTimeInterval(offset + seconds) }
-            let session = try sessions.start(workout, now: at(0))
-            sets = sessions.snapshot(of: session).entries.map(\.id)
-            try sessions.completeSet(in: session, setID: sets[0], reps: 10, kg: 60, now: at(100))
-            try sessions.skipRest(in: session, now: at(105))
-            try sessions.completeSet(in: session, setID: sets[1], reps: 8, kg: 62.5, now: at(200))
-            try sessions.skipRest(in: session, now: at(205))
-            try sessions.completeSet(in: session, setID: sets[2], reps: 8, kg: 40, now: at(300))
+            let session = try completeWorkout(workout, sessions: sessions, start: anchor.addingTimeInterval(offset))
             try sessions.save(session)
         }
+    }
+
+    private static func saveBenchSession(
+        _ workout: Workout, sessions: SessionLibrary, start: Date, kg: Double
+    ) throws {
+        func at(_ seconds: TimeInterval) -> Date { start.addingTimeInterval(seconds) }
+        let early = try sessions.start(workout, now: start)
+        let sets = sessions.snapshot(of: early).entries.map(\.id)
+        try sessions.completeSet(in: early, setID: sets[0], reps: 10, kg: kg, now: at(120))
+        try sessions.skipRest(in: early, now: at(125))
+        try sessions.skipSet(in: early, setID: sets[1], now: at(200))
+        try sessions.endEarly(in: early, now: at(260))
+        try sessions.save(early)
+    }
+
+    private static func completeWorkout(
+        _ workout: Workout, sessions: SessionLibrary, start: Date, kg: Double = 60
+    ) throws -> WorkoutSession {
+        func at(_ seconds: TimeInterval) -> Date { start.addingTimeInterval(seconds) }
+        let session = try sessions.start(workout, now: start)
+        let sets = sessions.snapshot(of: session).entries.map(\.id)
+        try sessions.completeSet(in: session, setID: sets[0], reps: 10, kg: kg, now: at(100))
+        try sessions.skipRest(in: session, now: at(105))
+        try sessions.completeSet(in: session, setID: sets[1], reps: 8, kg: 62.5, now: at(200))
+        try sessions.skipRest(in: session, now: at(205))
+        try sessions.completeSet(in: session, setID: sets[2], reps: 8, kg: 40, now: at(300))
+        return session
     }
 }

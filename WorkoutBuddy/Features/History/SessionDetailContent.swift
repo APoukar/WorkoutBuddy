@@ -14,16 +14,25 @@ nonisolated struct SessionDetailContent: Equatable, Sendable {
         /// The whole row as one VoiceOver element.
         var spokenText: String
         var status: SetStatus
+        var recordKinds: [RecordKind] = []
+    }
+
+    struct VolumeRecord: Equatable, Sendable {
+        var text: String
+        var spokenText: String
     }
 
     /// One exercise of the session.
     struct Section: Equatable, Sendable, Identifiable {
         /// The position of the exercise in the session. Not the exercise ID, which can be `nil` for several.
         var id: Int
-        /// Kept for phase 6's link to the progress screen. `nil` when the reference is gone.
+        /// `nil` when the reference is gone.
         var exerciseID: UUID?
         var name: String
         var rows: [SetRow]
+        var volumeRecord: VolumeRecord?
+        /// A skipped exercise can still have progress from another finished workout.
+        var progressExerciseID: UUID?
     }
 
     var workoutName: String
@@ -35,13 +44,16 @@ nonisolated struct SessionDetailContent: Equatable, Sendable {
     var spokenDurationText: String
     var volumeText: String
     var spokenVolumeText: String
+    var records: [RecordMessages.Row]
     var sections: [Section]
 
     /// - Parameters:
     ///   - workoutName: from the template reference (soft-deleted or not); `nil` when it's gone.
     ///   - exerciseNames: `SessionLibrary.exerciseNames(of:)`, by exercise ID.
+    ///   - history: finished performances including this session, limited to its exercises.
     init(
         _ snapshot: SessionSnapshot, workoutName: String?, exerciseNames: [UUID: String],
+        sessionID: UUID? = nil, history: [ExercisePerformance] = [],
         locale: Locale = .current, timeZone: TimeZone = .current
     ) {
         let stats = SessionStats(snapshot, now: snapshot.endedAt ?? snapshot.startedAt)
@@ -54,13 +66,33 @@ nonisolated struct SessionDetailContent: Equatable, Sendable {
         volumeText = SessionMessages.volumeText(stats, locale: locale)
         spokenVolumeText = SessionMessages.spokenVolumeText(stats, locale: locale)
 
+        let performances = history.filter { $0.sessionID == sessionID }
+        records = RecordMessages.rows(for: performances, among: history, names: exerciseNames, locale: locale)
+        let badges = sessionID.map { RecordRules.badges(for: $0, in: history) } ?? RecordBadges()
+        var volumes: [UUID: VolumeRecord] = [:]
+        for performance in performances where badges.sessionVolumeExerciseIDs.contains(performance.exerciseID) {
+            let value = RecordRules.value(of: .bestSessionVolume, in: performance)
+            volumes[performance.exerciseID] = VolumeRecord(
+                text: "Session volume record · \(RecordMessages.valueText(value, locale: locale))",
+                spokenText: "Session volume record, \(RecordMessages.spokenValue(value, locale: locale))")
+        }
+
+        let progressIDs = Set(history.map(\.exerciseID))
         var sections: [Section] = []
         for entry in snapshot.entries {
             if sections.last?.id != entry.exerciseIndex {
                 let name = entry.exerciseID.flatMap { exerciseNames[$0] } ?? SessionMessages.fallbackExerciseName
-                sections.append(Section(id: entry.exerciseIndex, exerciseID: entry.exerciseID, name: name, rows: []))
+                sections.append(Section(
+                    id: entry.exerciseIndex, exerciseID: entry.exerciseID, name: name, rows: [],
+                    volumeRecord: entry.exerciseID.flatMap { volumes[$0] },
+                    progressExerciseID: entry.exerciseID.flatMap { progressIDs.contains($0) ? $0 : nil }))
             }
-            sections[sections.count - 1].rows.append(Self.row(for: entry, locale: locale))
+            var row = Self.row(for: entry, locale: locale)
+            if let kinds = badges.setKinds[entry.id] {
+                row.recordKinds = kinds
+                row.spokenText += ", personal record: " + kinds.map(RecordMessages.spokenTitle).joined(separator: ", ")
+            }
+            sections[sections.count - 1].rows.append(row)
         }
         self.sections = sections
     }

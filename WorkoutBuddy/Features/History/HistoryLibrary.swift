@@ -39,7 +39,7 @@ struct HistoryLibrary {
     /// or Live Activity belongs to a saved session.
     func delete(_ session: WorkoutSession) throws {
         guard session.status == .completed || session.status == .endedEarly else { return }
-        // Phase 6: recalculate the personal records here.
+        // Records are derived from history, so nothing is needed here.
         context.delete(session)
         do { try context.save() } catch { context.rollback(); throw error }
     }

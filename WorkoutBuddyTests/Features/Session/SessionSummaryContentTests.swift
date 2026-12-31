@@ -61,4 +61,105 @@ struct SessionSummaryContentTests {
         #expect(content.volumeText == Formatters.volume(1_875, locale: czech))
         #expect(content.volumeText != Formatters.volume(1_875, locale: Locale(identifier: "en_US")))
     }
+
+    // MARK: New records
+
+    private let bench = UUID()
+
+    private func snapshot(
+        _ sets: [(reps: Int, kg: Double, status: SetStatus)], exercise: UUID? = nil, start: Date? = nil
+    ) -> SessionSnapshot {
+        let entries = sets.enumerated().map { index, set in
+            SessionSnapshot.Entry(
+                id: UUID(), exerciseIndex: 0, setIndex: index, exerciseID: exercise ?? bench,
+                planned: SetValues(reps: set.reps, kg: set.kg, restSeconds: 90),
+                actualReps: set.status == .done ? set.reps : nil, actualKg: set.status == .done ? set.kg : nil,
+                status: set.status, completedAt: nil)
+        }
+        return SessionSnapshot(startedAt: start ?? t0, endedAt: (start ?? t0) + 3_000, exerciseCount: 1, entries: entries)
+    }
+
+    private func past(_ reps: Int, _ kg: Double, daysBefore: Double = 1, exercise: UUID? = nil) -> ExercisePerformance {
+        ExercisePerformance(
+            exerciseID: exercise ?? bench, sessionID: UUID(), startedAt: t0 - daysBefore * 86_400,
+            sets: [.init(id: UUID(), reps: reps, kg: kg)])
+    }
+
+    private func recordContent(
+        _ snapshot: SessionSnapshot, history: [ExercisePerformance], locale: Locale = Locale(identifier: "en_US")
+    ) -> SessionSummaryContent {
+        SessionSummaryContent(
+            SessionStats(snapshot, now: snapshot.endedAt ?? t0), snapshot: snapshot, sessionID: UUID(),
+            history: history, names: [bench: "Bench Press"], locale: locale)
+    }
+
+    @Test func noRecordsWithoutHistory() {
+        #expect(recordContent(snapshot([(10, 60, .done)]), history: []).records.isEmpty)
+    }
+
+    @Test func noRecordsWithoutSnapshot() {
+        #expect(content([.done]).records.isEmpty)
+    }
+
+    @Test func oneHeavierSetGivesAllFourRowsInOrder() {
+        let content = recordContent(snapshot([(10, 70, .done)]), history: [past(10, 60)])
+        #expect(content.records.map(\.kind) == RecordKind.allCases)
+        #expect(content.records.map(\.exerciseName) == Array(repeating: "Bench Press", count: 4))
+        #expect(content.records.map(\.detailText) == [
+            "Heaviest weight · 70\u{00A0}kg", "Best estimated 1RM · 93.3\u{00A0}kg",
+            "Best set volume · 700\u{00A0}kg", "Best session volume · 700\u{00A0}kg",
+        ])
+        #expect(content.records[0].spokenText == "New record, Bench Press, heaviest weight, 70 kilograms")
+        #expect(content.records[1].spokenText.contains("best estimated one-rep max"))
+        #expect(!content.records[1].spokenText.contains("1RM"))
+    }
+
+    @Test func tiesGiveNoRows() {
+        #expect(recordContent(snapshot([(10, 60, .done)]), history: [past(10, 60)]).records.isEmpty)
+    }
+
+    @Test func bodyweightGivesNoRows() {
+        #expect(recordContent(snapshot([(10, 0, .done)]), history: [past(10, 0)]).records.isEmpty)
+    }
+
+    @Test func firstTimeOfAnExerciseIsTheBaseline() {
+        let other = UUID()
+        let content = recordContent(snapshot([(10, 70, .done)]), history: [past(10, 20, exercise: other)])
+        #expect(content.records.isEmpty)
+    }
+
+    @Test func skippedSetsDontCount() {
+        let content = recordContent(snapshot([(10, 60, .done), (10, 100, .skipped)]), history: [past(10, 60)])
+        #expect(content.records.isEmpty)
+    }
+
+    @Test func aSummaryThatCannotBeSavedHasNoRows() {
+        let content = recordContent(snapshot([(10, 100, .skipped)]), history: [past(10, 60)])
+        #expect(!content.canSave)
+        #expect(content.records.isEmpty)
+    }
+
+    @Test func aLaterHistorySessionIsNotComparedAgainst() {
+        // The only history session started after this one, so for this one it's the baseline.
+        let content = recordContent(snapshot([(10, 70, .done)]), history: [past(10, 90, daysBefore: -1)])
+        #expect(content.records.isEmpty)
+        // An earlier weaker one plus a later stronger one: only the earlier counts.
+        let both = recordContent(snapshot([(10, 70, .done)]), history: [past(10, 60), past(10, 90, daysBefore: -1)])
+        #expect(both.records.map(\.kind) == RecordKind.allCases)
+    }
+
+    @Test func valuesAreRoundedBeforeTheyAreShown() {
+        // 13.5 kg x 3 reps: Epley 14.85 shows as 14.8 (the rounded value), and beats 14.7.
+        let content = recordContent(snapshot([(3, 13.5, .done)]), history: [past(3, 13.4)])
+        let oneRepMax = content.records.first { $0.kind == .estimatedOneRepMax }
+        #expect(oneRepMax?.detailText == "Best estimated 1RM · 14.8\u{00A0}kg")
+    }
+
+    @Test func recordTextsFollowTheLocale() {
+        let czech = Locale(identifier: "en_CZ")
+        let content = recordContent(snapshot([(10, 62.5, .done)]), history: [past(10, 60)], locale: czech)
+        #expect(content.records[0].detailText == "Heaviest weight · \(Formatters.volume(62.5, locale: czech))")
+        #expect(content.records[0].detailText != "Heaviest weight · \(Formatters.volume(62.5, locale: Locale(identifier: "en_US")))")
+        #expect(content.records[0].spokenText == "New record, Bench Press, heaviest weight, \(Formatters.kg(62.5, locale: czech)) kilograms")
+    }
 }

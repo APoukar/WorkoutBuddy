@@ -154,6 +154,96 @@ struct SessionDetailContentTests {
         #expect(row.primaryText == "10 × 22,5\u{00A0}kg")
     }
 
+    // MARK: Personal records
+
+    @Test func recordsAchievedUseCurrentNamesAndIgnoreLaterBests() {
+        let bench = UUID(), session = UUID()
+        let snapshot = SessionSnapshot(
+            startedAt: start, endedAt: start + 900, status: .completed, exerciseCount: 1,
+            entries: [
+                entry(0, 0, id: bench, planned: (10, 50), actual: (10, 70)),
+                entry(0, 1, id: bench, planned: (10, 50), actual: (10, 50)),
+            ])
+        func performance(_ kg: Double, at date: Date) -> ExercisePerformance {
+            ExercisePerformance(
+                exerciseID: bench, sessionID: UUID(), startedAt: date,
+                sets: [.init(id: UUID(), reps: 10, kg: kg), .init(id: UUID(), reps: 10, kg: 50)])
+        }
+        func records(previous: Double?) -> [RecordMessages.Row] {
+            var history = ExercisePerformance.performances(of: snapshot, sessionID: session)
+            if let previous { history.insert(performance(previous, at: start - 86400), at: 0) }
+            history.append(performance(80, at: start + 86400))
+            return SessionDetailContent(
+                snapshot, workoutName: nil, exerciseNames: [bench: "Renamed Bench"], sessionID: session,
+                history: history, locale: enUS
+            ).records
+        }
+
+        let rows = records(previous: 60)
+        #expect(rows.map(\.kind) == RecordKind.allCases)
+        #expect(rows.allSatisfy { $0.exerciseName == "Renamed Bench" })
+        #expect(rows.map(\.detailText) == [
+            "Heaviest weight · 70\u{00A0}kg", "Best estimated 1RM · 93.3\u{00A0}kg",
+            "Best set volume · 700\u{00A0}kg", "Best session volume · 1,200\u{00A0}kg",
+        ])
+        #expect(rows.first?.spokenText == "New record, Renamed Bench, heaviest weight, 70 kilograms")
+        #expect(records(previous: nil).isEmpty)
+        #expect(records(previous: 70).isEmpty)
+    }
+
+    @Test func recordsBelongToTheirSetAndExercise() {
+        let bench = UUID(), session = UUID()
+        let snapshot = SessionSnapshot(
+            startedAt: start, endedAt: start + 900, status: .completed, exerciseCount: 2,
+            entries: [
+                entry(0, 0, id: bench, planned: (10, 50), actual: (10, 50)),
+                entry(0, 1, id: bench, planned: (10, 60), actual: (10, 65)),
+                entry(1, 0, id: UUID(), planned: (10, 80), actual: (10, 80)),
+            ])
+        let earlier = ExercisePerformance(
+            exerciseID: bench, sessionID: UUID(), startedAt: start - 86400,
+            sets: [.init(id: UUID(), reps: 10, kg: 60)])
+        let history = [earlier] + ExercisePerformance.performances(of: snapshot, sessionID: session)
+        let sections = SessionDetailContent(
+            snapshot, workoutName: nil, exerciseNames: [:], sessionID: session, history: history, locale: enUS
+        ).sections
+        let rows = sections[0].rows
+        #expect(rows[0].recordKinds.isEmpty)
+        #expect(rows[1].recordKinds == [.heaviestWeight, .estimatedOneRepMax, .bestSetVolume])
+        #expect(rows[1].spokenText == "Set 2, 10 reps at 65 kilograms, planned 10 reps at 60 kilograms"
+            + ", personal record: heaviest weight, best estimated one-rep max, best set volume")
+        #expect(sections[0].volumeRecord?.text == "Session volume record · 1,150\u{00A0}kg")
+        #expect(sections[0].volumeRecord?.spokenText == "Session volume record, 1,150 kilograms")
+
+        // The second exercise has no previous session, so it only sets a baseline.
+        #expect(sections[1].rows[0].recordKinds.isEmpty)
+        #expect(sections[1].volumeRecord == nil)
+    }
+
+    @Test func progressLinkUsesAllHistoryIncludingLaterBodyweightSets() {
+        let session = UUID(), bench = UUID(), crunch = UUID(), skipped = UUID()
+        let snapshot = SessionSnapshot(
+            startedAt: start, endedAt: start + 900, status: .completed, exerciseCount: 4,
+            entries: [
+                entry(0, 0, id: bench, planned: (10, 50), actual: (10, 50)),
+                entry(1, 0, id: crunch, planned: (15, 0), status: .skipped),
+                entry(2, 0, id: skipped, planned: (10, 30), status: .skipped),
+                entry(3, 0, id: nil, planned: (10, 20), actual: (10, 20)),
+            ])
+        var history = ExercisePerformance.performances(of: snapshot, sessionID: session)
+        func links() -> [UUID?] {
+            SessionDetailContent(
+                snapshot, workoutName: nil, exerciseNames: [crunch: "Crunch", skipped: "Crunch"],
+                sessionID: session, history: history
+            ).sections.map(\.progressExerciseID)
+        }
+        #expect(links() == [bench, nil, nil, nil])
+        history.append(ExercisePerformance(
+            exerciseID: crunch, sessionID: UUID(), startedAt: start + 86400,
+            sets: [.init(id: UUID(), reps: 15, kg: 0)]))
+        #expect(links() == [bench, crunch, nil, nil])
+    }
+
     // MARK: Sections
 
     @Test func sectionsFollowTheSessionOrderAndNames() {

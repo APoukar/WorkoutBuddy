@@ -9,9 +9,13 @@ struct SessionDetailView: View {
     let sessionID: UUID
     /// Called after a successful delete, so the caller can pop this screen.
     let onDeleted: () -> Void
+    /// A saved workout on another tab may unlock progress for a previously skipped exercise.
+    var finishedIDs: [UUID] = []
+    @State private var loadedIDs: [UUID] = []
 
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .caption) private var trophySize: CGFloat = 11
     @State private var content: SessionDetailContent?
     /// Set once the first lookup has run, so "Not Found" doesn't flash before it.
     @State private var loaded = false
@@ -54,6 +58,7 @@ struct SessionDetailView: View {
         }
         .errorAlert($error, message: SessionMessages.failureMessage(for:))
         .onAppear(perform: reload)
+        .onChange(of: finishedIDs) { reload() }
     }
 
     private func list(_ content: SessionDetailContent) -> some View {
@@ -79,14 +84,39 @@ struct SessionDetailView: View {
             ForEach(content.sections) { section in
                 Section(section.name) {
                     ForEach(section.rows) { row in setRow(row) }
+                    if let record = section.volumeRecord {
+                        Text(record.text)
+                            .font(.subheadline)
+                            .accessibilityLabel(record.spokenText)
+                    }
+                    if let id = section.progressExerciseID {
+                        NavigationLink("Show Progress", value: HistoryRoute.exercise(id))
+                            .accessibilityLabel("Show \(section.name) progress")
+                            .accessibilityIdentifier(UITestingContract.Identifier.historyShowProgress(section: section.id))
+                    }
                 }
             }
+            SessionRecordsSection(title: RecordMessages.recordsAchievedHeader, records: content.records)
         }
     }
 
     @ViewBuilder
     private func setRow(_ row: SessionDetailContent.SetRow) -> some View {
-        let title = Text(row.title)
+        let title = HStack(spacing: 6) {
+            Text(row.title)
+            if !row.recordKinds.isEmpty {
+                HStack(spacing: 4) {
+                    Image(systemName: "trophy.fill")
+                        .font(.system(size: trophySize))
+                    Text("PR")
+                        .font(.caption.weight(.semibold))
+                }
+                .foregroundStyle(.primary)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(.quaternary, in: Capsule())
+            }
+        }
         let primary = Text(row.primaryText)
         let planned = row.plannedText.map {
             Text($0).font(.subheadline).foregroundStyle(.secondary)
@@ -120,9 +150,21 @@ struct SessionDetailView: View {
         defer { loaded = true }
         guard let session = library.session(id: sessionID) else { return }
         let sessions = SessionLibrary(context: context)
+        // Saved sets are immutable, but the names may have changed on another tab.
+        let names = sessions.exerciseNames(of: session)
+        if loadedIDs == finishedIDs, let content, content.workoutName == HistoryMessages.workoutName(session.workout?.name),
+            content.sections.allSatisfy({ section in
+                section.name == (section.exerciseID.flatMap { names[$0] } ?? SessionMessages.fallbackExerciseName)
+            }) {
+            return
+        }
+        let snapshot = sessions.snapshot(of: session)
+        let exerciseIDs = Set(snapshot.entries.compactMap(\.exerciseID))
+        let history = RecordsLibrary(context: context).performances(exerciseIDs: exerciseIDs)
+        loadedIDs = finishedIDs
         content = SessionDetailContent(
-            sessions.snapshot(of: session), workoutName: session.workout?.name,
-            exerciseNames: sessions.exerciseNames(of: session))
+            snapshot, workoutName: session.workout?.name, exerciseNames: names,
+            sessionID: sessionID, history: history)
     }
 
     private func delete() {
@@ -156,6 +198,8 @@ private struct DetailPreview: View {
 }
 
 #Preview("Completed") { DetailPreview(pick: \.completedID) }
+
+#Preview("Personal records") { DetailPreview(pick: \.recordsID) }
 
 #Preview("Ended early") { DetailPreview(pick: \.endedEarlyID) }
 

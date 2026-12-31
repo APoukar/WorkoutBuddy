@@ -54,7 +54,9 @@ struct HistoryView: View {
                 case .day(let day):
                     HistoryDayView(day: day, sessions: sessionsOf(day))
                 case .session(let id):
-                    SessionDetailView(sessionID: id, onDeleted: { deleted(id) })
+                    SessionDetailView(sessionID: id, onDeleted: { deleted(id) }, finishedIDs: sessions.map(\.id))
+                case .exercise(let id):
+                    ExerciseProgressView(exerciseID: id)
                 }
             }
         }

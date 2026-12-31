@@ -46,7 +46,7 @@ struct UITestingScenarioTests {
     }
 
     @Test func everyScenarioButEmptyHasBothTemplates() throws {
-        for scenario in [UITestingLaunch.Scenario.templates, .inProgress, .nothingDone, .onSummary] {
+        for scenario in [UITestingLaunch.Scenario.templates, .inProgress, .nothingDone, .onSummary, .history, .records] {
             let tc = try make(scenario)
             #expect(Set(try workouts(tc).map(\.name)) == ["Short Rests", "Long Rests"], "\(scenario)")
         }
@@ -209,6 +209,48 @@ struct UITestingScenarioTests {
         #expect(days[1] == today)
         #expect(days[2] == today)
         #expect(days[0] < today)
+    }
+
+    // MARK: Records
+
+    // The previous month's 15th can precede, coincide with or follow the 45-day session.
+    @Test(arguments: [
+        DateComponents(year: 2026, month: 12, day: 31, hour: 0, minute: 0, second: 5),
+        DateComponents(year: 2026, month: 12, day: 30, hour: 0, minute: 20),
+        DateComponents(year: 2027, month: 1, day: 10, hour: 14, minute: 30),
+    ])
+    func recordsSessionOrder(_ components: DateComponents) throws {
+        let calendar = Calendar.current
+        let launch = try #require(calendar.date(from: components))
+        let tc = try TestContainer()
+        try ExerciseSeed.seedIfNeeded(in: tc.context)
+        try UITestingScenario.seed(.records, in: tc.container, now: launch)
+
+        let saved = try finished(tc)
+        let library = SessionLibrary(context: tc.context)
+        let summary = try #require(try library.activeSession())
+        let all = saved + [summary]
+        #expect(all.allSatisfy { $0.workout?.name == "Long Rests" })
+        #expect(all.map(\.status) == [.endedEarly, .endedEarly, .completed, .completed, .inProgress])
+
+        let day = calendar.startOfDay(for: launch)
+        let anchor = max(day, launch.addingTimeInterval(-7200))
+        let older = try #require(calendar.date(byAdding: .day, value: -45, to: day))
+        let fifteenth = UITestingContract.History.previousMonthFifteenth(now: launch, calendar: calendar)
+        let past = try [older, fifteenth].map { date in
+            try #require(calendar.date(bySettingHour: 18, minute: 0, second: 0, of: date))
+        }
+        let today = [anchor, anchor.addingTimeInterval(1800), anchor.addingTimeInterval(2400)]
+        #expect(all.map(\.startedAt) == past.sorted() + today)
+        let bench = saved.prefix(2).map { library.snapshot(of: $0) }
+        #expect(bench.allSatisfy { $0.entries.map(\.status) == [.done, .skipped, .notPerformed] })
+        #expect(bench.contains { $0.startedAt == past[0] && $0.entries.first?.actualKg == 55 })
+        #expect(bench.contains { $0.startedAt == past[1] && $0.entries.first?.actualKg == 65 })
+
+        let snapshot = library.snapshot(of: summary)
+        #expect(LaunchRecovery.decide(snapshot) == .showSummary)
+        #expect(snapshot.entries.map(\.actualReps) == [10, 8, 8])
+        #expect(snapshot.entries.map(\.actualKg) == [70, 62.5, 40])
     }
 
     // MARK: Keep data
