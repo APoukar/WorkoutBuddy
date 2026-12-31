@@ -1,0 +1,13 @@
+import SwiftUI
+
+enum ElectricLime {
+    static let background = Color(red: 29/255, green: 31/255, blue: 36/255)
+    static let card = Color(red: 48/255, green: 50/255, blue: 57/255)
+    static let control = Color(red: 66/255, green: 68/255, blue: 74/255)
+    static let accent = Color(red: 206/255, green: 1, blue: 41/255)
+    static let secondaryText = Color(red: 184/255, green: 186/255, blue: 196/255)
+    static let destructive = Color(red: 1, green: 121/255, blue: 110/255)
+
+    static let heading = Font.custom("AvenirNextCondensed-HeavyItalic", size: 38, relativeTo: .largeTitle)
+    static let cardTitle = Font.title2.bold()
+}

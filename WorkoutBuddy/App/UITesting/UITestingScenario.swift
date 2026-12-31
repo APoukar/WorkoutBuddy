@@ -62,6 +62,13 @@ enum UITestingScenario {
         switch scenario {
         case .empty, .templates:
             break
+        case .workoutList:
+            let names = (1...10).map { "Training day \($0)" } + [UITestingContract.Workout.longName]
+            for name in names {
+                _ = try workouts.save(
+                    draft(name: name, rests: [0, 0, 0], bench: bench, press: press),
+                    to: nil, now: created)
+            }
         case .inProgress:
             // First set done, second skipped, the current set is Overhead Press.
             let session = try sessions.start(longRests, now: at(300))

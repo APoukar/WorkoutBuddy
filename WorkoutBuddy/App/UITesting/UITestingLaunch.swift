@@ -8,6 +8,7 @@ nonisolated struct UITestingLaunch: Equatable, Sendable {
     enum Scenario: String, Sendable {
         case empty
         case templates
+        case workoutList
         case inProgress
         case nothingDone
         case onSummary
