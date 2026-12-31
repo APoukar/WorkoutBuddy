@@ -61,6 +61,8 @@ struct UITestingLaunchTests {
         #expect(UITestingLaunch.Scenario(rawValue: UITestingContract.Scenario.inProgress) == .inProgress)
         #expect(UITestingLaunch.Scenario(rawValue: UITestingContract.Scenario.nothingDone) == .nothingDone)
         #expect(UITestingLaunch.Scenario(rawValue: UITestingContract.Scenario.onSummary) == .onSummary)
+        #expect(UITestingLaunch.Scenario(rawValue: UITestingContract.Scenario.history) == .history)
+        #expect(UITestingLaunch.Scenario(rawValue: UITestingContract.Scenario.records) == .records)
     }
 
     @Test func contractNamesMatchTheApp() {

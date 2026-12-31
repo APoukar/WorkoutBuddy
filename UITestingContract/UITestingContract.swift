@@ -33,6 +33,8 @@ nonisolated enum UITestingContract {
         /// The templates and saved "Long Rests" sessions: two today, and one on the 15th of the previous month
         /// (ended early: a changed set, a skipped set, a set never reached).
         static let history = "history"
+        /// History plus an older Bench Press session and a heavier workout waiting for Save.
+        static let records = "records"
     }
 
     /// The seeded templates (every scenario except `empty`).
@@ -192,6 +194,37 @@ nonisolated enum UITestingContract {
             formatter.timeZone = calendar.timeZone
             formatter.dateFormat = pattern
             return formatter.string(from: date)
+        }
+    }
+
+    nonisolated enum Progress {
+        static let tab = "Progress"
+        static let bench = "Bench Press"
+        static let overhead = "Overhead Press"
+        static let showBench = "Show Bench Press progress"
+        static let newRecords = "New Records"
+        static let summaryRows = [
+            "New record, Bench Press, heaviest weight, 70 kilograms",
+            "New record, Bench Press, best estimated one-rep max, 93.3 kilograms",
+            "New record, Bench Press, best set volume, 700 kilograms",
+            "New record, Bench Press, best session volume, 1,200 kilograms",
+        ]
+        static let recordSet = "Set 1, 10 reps at 70 kilograms, planned 10 reps at 60 kilograms"
+            + ", personal record: heaviest weight, best estimated one-rep max, best set volume"
+
+        static func weightRecord(on date: Date) -> String {
+            "heaviest weight, 70 kilograms, \(shortDate(date))"
+        }
+
+        static func shortDate(_ date: Date) -> String {
+            date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted,
+                locale: Locale(identifier: "en_US"), calendar: History.testCalendar, timeZone: .current))
+        }
+
+        /// Always in 3M and outside 1M, regardless of the previous month's length.
+        static func olderSession(now: Date, calendar: Calendar = History.testCalendar) -> Date {
+            let day = calendar.date(byAdding: .day, value: -45, to: now) ?? now
+            return calendar.date(bySettingHour: 18, minute: 0, second: 0, of: day) ?? day
         }
     }
 

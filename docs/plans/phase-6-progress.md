@@ -11,17 +11,18 @@
 - The charts open on **3M**.
 - Every architect finding accepted as recommended (log at the end).
 
-**Status (2026-12-30):** Steps 1–4 implemented and reviewed. The user passed all step 5 manual checks, including both cross-tab renames. No rename follow-up needed. Step 5b approved with Records Achieved after all exercises. Step 6 approved. Step 7 approved with individual chart cards. Step 8 approved. Next is the step 9 manual check.
+**Status:** Steps 1–8 are committed, including step 5b. The user passed the step 5 and step 9 manual checks. Step 10 is independently approved and verified on iPhone 17 with iOS 27.0. Step 11 is the specification update, phase pull request to `main`, and green CI.
 
 ## Parts and sessions
 Like phases 4 and 5, two parts, one after the other:
 - **Part A — records (steps 1–5):** record rules, the history read, the summary's New Records, the detail badges, then the user's manual check.
 - **Part B — progress (steps 6–11), fresh session:** progress rules, the exercise progress screen with charts, the Progress tab and the detail link, the user's manual check, UI tests, wrap-up.
 
-## Workflow (unchanged)
-The main session only orchestrates and writes no Swift app or test code. Per step: `implementer` (plan path + step number) → handle "Needs main session" → `code-reviewer` (plan, step, report) → discuss findings with the user → agreed fixes through `implementer` → commit `Phase 6, step N: <what it did>` (plan changes in the same commit). Steps marked **(user)** are manual checks.
+## Workflow
 
-**Test runs:** every subagent builds the app and runs **only the unit test suites the step adds or changes** (`-only-testing:WorkoutBuddyTests/<Suite>`), on iPhone 17 / iOS 27.0 only, plus the Release build where the step says so. The UI test step runs only its own UI test class locally. Full unit and UI suites run on GitHub CI only. Runtime checks by reviewers use iPhone 17e (never the user's iPhone 17 simulator). `gh` and `git` need `PATH="/usr/bin:$PATH"`. Every subagent brief repeats this.
+Follow `AGENTS.md` for Codex implementation, independent review and commit approval. Steps marked **(user)** are manual checks.
+
+Run the step’s added or changed unit suites on iPhone 17 / iOS 27.0 and build Release where specified. Keep full unit and UI runs on GitHub CI. Use iPhone 17e for simulator runtime checks to protect the user’s manual test data. Keep the three UI test iterations required by step 10. For `gh` and `git`, use `PATH="/usr/bin:$PATH"`.
 
 ## Scope
 - **In scope:** F8 (the four records per exercise, detection, the summary's "New Records", badges in the session detail, recalculation after a delete); F7 (the Progress tab list with groups and search, the exercise progress screen with three charts, the time range, the Records section, the link from the session detail); a UI-testing scenario and UI tests.
@@ -170,3 +171,17 @@ The main session only orchestrates and writes no Swift app or test code. Per ste
 **Step 7 follow-up review, verdict "Approve".** Both findings resolved. Independent Release build and preview test passed on iPhone 17 with iOS 27 without warnings.
 
 **Step 8 code review, verdict "Approve", no code findings.** The Release build and all 23 targeted tests passed independently. Temporary iPhone 17e checks verified both routes, grouping, search including no results, archived exercises, empty history and the chart changing from three workouts to two after deletion. The search check passed after correcting the temporary typing helper. The history fixture has less than three months of data, so All spans a shorter period than 3M.
+
+**Step 10 initial code review, verdict "Approve with fixes".** The user accepted one minor finding. The scenario test now matches 55 kg to the workout 45 days ago and 65 kg to the previous month’s 15th, even if those dates coincide. The range test accounts for future starts at 00:30 and 00:40 and for the 15th falling inside or outside 1M.
+
+**Step 10 verification (2026-12-31).** Swift simulator type checks passed for the UI tests with their support files and for both unit suites with the updated fixture and the previously built app module. A separate Foundation check passed 21,915 calendar cases across Prague, Los Angeles and UTC. Evidence in `/tmp/WB6-10.zIO5Uq/`. The sandbox blocked CoreSimulator and the generic simulator build failed on the widget preview macro. No simulator tests ran. Still required on iPhone 17 / iOS 27.0: build-for-testing, UITestingLaunchTests, UITestingScenarioTests and ProgressUITests with three iterations stopping at the first failure. Check the chart point probe in the UI activity log and count tests from the result bundles.
+
+**Step 10 follow-up review, verdict "Approve".** The date and weight checks resolve the finding. Simulator verification remains open.
+
+**Step 10 simulator verification (2026-12-31).** Build-for-testing passed on iPhone 17 with iOS 27.0 using Xcode 27.3. The `UITestingLaunchTests` and `UITestingScenarioTests` result bundle reports 28 passed tests, with 30 executions including the parameterized cases and zero skips. Evidence is in `/tmp/WB6-close.VNuD24/Build.xcresult` and `/tmp/WB6-close.VNuD24/Unit.xcresult`.
+
+**Step 10 UI selector correction.** The first UI run hit XCUITest’s 128-character identifier limit on the record badge’s spoken label. The corrected test uses its existing exact-label predicate to assert the complete label. The independent re-review approved this fix with no additional findings.
+
+**Step 10 range test and chart probe.** `testSearchAndChangeBenchPressRange` passed all three serial iterations in `/tmp/WB6-close.VNuD24/ProgressUI.xcresult`. The activities report `Older max weight point readable by XCUITest: false` in each iteration. The UI test’s range assertions use the visible workout count.
+
+**Step 10 badge test rerun.** The incremental build-for-testing passed. `testNewRecordsSurviveSaveAndOpenFromHistory` passed all three serial iterations with the corrected selector, with zero skips. The rerun covered this test only to reduce simulator load. Evidence is in `/tmp/WB6-close.VNuD24/BuildAfterSelectorFix.xcresult` and `/tmp/WB6-close.VNuD24/BadgeUI.xcresult`.
