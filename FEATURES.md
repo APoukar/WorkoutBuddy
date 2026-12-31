@@ -78,12 +78,12 @@ A personal iPhone app for planning gym workouts, running them set by set with gu
 - A session can be deleted (with confirmation) to correct mistakes.
 
 ### F7 — Per-exercise progress charts
-- **Progress tab**: exercises that have at least one completed set, grouped by muscle group, with search.
-- **Exercise progress screen** (also opened by tapping an exercise in a session detail), with one chart per metric, one data point per session:
+- **Progress tab**: exercises that have at least one completed set in a finished session, grouped by muscle group, with search. Archived exercises remain listed and are marked "Archived".
+- **Exercise progress screen** (also opened by the "Show Progress" row in a session detail), with one chart per metric, one data point per finished session:
   - **Max weight** (heaviest completed set)
   - **Total volume** (Σ reps × kg)
   - **Estimated 1RM** (Epley: kg × (1 + reps/30), best set)
-- Time range: 1M · 3M · 6M · 1Y · All.
+- Time range: 1M · 3M · 6M · 1Y · All, default 3M. The calendar ranges include the whole first local day, up to now; All starts at the first session. The Records section always covers all time, regardless of the selected range. Chart values are rounded to 0.1 kg using the record rounding rule (F8).
 
 ### F8 — Personal records
 - Records are tracked per exercise, from completed sets only:
@@ -91,8 +91,9 @@ A personal iPhone app for planning gym workouts, running them set by set with gu
   - **Best estimated 1RM**
   - **Best single-set volume** (reps × kg)
   - **Best session volume**
-- A record is detected when a session is saved. The workout summary (F5) lists new records. Session detail (F6) shows the same rows under "Records Achieved" after all exercise sections, alongside the existing set badges and exercise volume record. This section appears only for sessions that earned records, including records later beaten. The exercise progress screen (F7) lists current records with their dates.
-- Records are recalculated if a session is deleted.
+- The first positive value for a record kind establishes its baseline, not a new record. Zero never counts. A session earns a record only when its best value is strictly greater than the best of earlier finished sessions of that exercise. Compare and display values rounded to 0.1 kg (half to even); ties do not earn records. Earlier sessions are ordered by start time, then session ID. The date of the current best is the first session that reached it.
+- The workout summary (F5) previews new records before Save. Session detail (F6) shows the same rows under "Records Achieved" after all exercise sections, alongside the existing set badges and exercise volume record. This section appears only for sessions that earned records, including records later beaten. The exercise progress screen (F7) lists current records with their dates.
+- Records and badges are derived from finished sessions, not stored separately. Badges show records as they were set; later improvements do not remove them. A session deletion recalculates both current bests and historical records.
 
 ### F9 — Settings
 - **Exercises** (F1 management).
@@ -108,6 +109,7 @@ A personal iPhone app for planning gym workouts, running them set by set with gu
 - Rules:
   - Sessions **copy the planned numbers**, because templates can change later.
   - Names are **not** copied. They're looked up through references, and workouts and exercises are soft-deleted so those references keep working.
+  - Progress and personal records are derived from completed sets in finished sessions. There is no separate record model or schema change for F7/F8.
 
 ## 5. Out of scope for v1 (candidates for later)
 Apple Watch app · iPad · iCloud sync / import · HealthKit · interactive Live Activity buttons (Done / Skip from Lock Screen) · "last time" hints during a session (showing what you lifted last time; this is separate from the first-set defaults in F2) · supersets / warm-up sets · lbs · Czech localization · +30 s rest extension.

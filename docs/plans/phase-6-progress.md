@@ -11,7 +11,7 @@
 - The charts open on **3M**.
 - Every architect finding accepted as recommended (log at the end).
 
-**Status:** Steps 1–8 are committed, including step 5b. The user passed the step 5 and step 9 manual checks. Step 10 is independently approved and verified on iPhone 17 with iOS 27.0. Step 11 is the specification update, phase pull request to `main`, and green CI.
+**Status:** Implementation, independent reviews and local verification are complete through step 10. The user passed both manual checkpoints. Step 11 records the final F7/F8 behavior in `FEATURES.md` and the handoff below. Phase 6 closes when the phase pull request to `main` passes CI. The next phase is export (F9).
 
 ## Parts and sessions
 Like phases 4 and 5, two parts, one after the other:
@@ -185,3 +185,13 @@ Run the step’s added or changed unit suites on iPhone 17 / iOS 27.0 and build 
 **Step 10 range test and chart probe.** `testSearchAndChangeBenchPressRange` passed all three serial iterations in `/tmp/WB6-close.VNuD24/ProgressUI.xcresult`. The activities report `Older max weight point readable by XCUITest: false` in each iteration. The UI test’s range assertions use the visible workout count.
 
 **Step 10 badge test rerun.** The incremental build-for-testing passed. `testNewRecordsSurviveSaveAndOpenFromHistory` passed all three serial iterations with the corrected selector, with zero skips. The rerun covered this test only to reduce simulator load. Evidence is in `/tmp/WB6-close.VNuD24/BuildAfterSelectorFix.xcresult` and `/tmp/WB6-close.VNuD24/BadgeUI.xcresult`.
+
+## Phase 6 closure handoff (2026-12-31)
+
+- [x] Implementation and independent reviews (steps 1–8 and 10; including 5b).
+- [x] User manual verification (steps 5 and 9).
+- [x] Step 11: update `FEATURES.md` F7/F8 and §4 with the approved Phase 6 behavior; capture the phase handoff here.
+- [x] Step 10: iPhone 17 / iOS 27.0 build-for-testing, `UITestingLaunchTests` and `UITestingScenarioTests`, three passing serial iterations of each `ProgressUITests` test, and inspection of the older max-weight chart accessibility probe.
+- Full unit and UI verification, Debug and Release builds, and closure status are tracked in [Phase 6 pull request CI](https://github.com/APoukar/WorkoutBuddy/actions?query=branch%3Aphase-6-progress+event%3Apull_request). The PR targets `main`, which includes the merge of PR #7 (`25aa09e`).
+
+**Resume note:** F7/F8 are implemented in `WorkoutBuddy/Features/Progress/`, with shared `ExercisePerformance` / `RecordRules` / `RecordsLibrary` derivation and tests. No SwiftData migration or stored PR data. History and Progress show archived exercises and the historical badges recalculate on deletion. Phase 7 (F9) exports JSON through the share sheet; records need no additional persisted data in the export. Chart and badge visual polish remains separate. Phase 8 raises the deployment target to iOS 27.
