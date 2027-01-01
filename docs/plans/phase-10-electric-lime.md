@@ -6,7 +6,7 @@
 
 ## Design decisions
 
-The user liked the shipped Phase 9 views. Extend their styling to the remaining in-app screens and presented sheets. Preserve those existing designs. **The following decisions supersede generated details in the boards.**
+The user liked the shipped Phase 9 views. Extend their styling to the remaining in-app screens and presented sheets. Preserve those existing designs. **The following decisions capture the approved design.**
 
 - **History** keeps Recent workouts below the calendar. The calendar-only alternative was declined. Keep the existing day and session navigation.
 - **Progress landing** keeps searchable muscle groups, last-done dates and archived labels. Remove the repeated green arrows. Use a single disclosure chevron. No miniature charts.
@@ -16,24 +16,7 @@ The user liked the shipped Phase 9 views. Extend their styling to the remaining 
 - **Workout action follow-up** keeps one native toolbar background behind the workout detail pencil and the workout editor Cancel and Save glyphs. Start Workout uses a larger lime play circle. Delete Workout uses a matching coral trash circle pinned to the bottom of the editor, with the same gray caption as Start Workout and keeps the deletion confirmation.
 - **Set review** gets a light styling pass only. Match the active editor, omit the extra oversized review title and avoid further design exploration.
 - **Bottom menu** uses a lime icon on the selected tab and a shared glass background across all four buttons. Keep the existing tab destinations and their navigation stacks.
-- Use the existing [ElectricLime](../../WorkoutBuddy/Shared/ElectricLime.swift) tokens and Avenir Next Condensed Heavy Italic for page titles. Use bold mixed-case section headings, slate groups, graphite backgrounds, secondary silver text, lime actions and coral destructive controls. Keep the spacing of the shipped screens. Colours, labels, dates, tab icons and sample values in generated images are illustrative. Existing app behavior and copy take priority.
-
-## Visual references
-
-### Main tabs — use this History layout, omit the Progress arrows
-![History with recent workouts, Progress and Settings](phase-10-mockups/tabs.png)
-
-### History drill-down — use the middle and right screens
-![Calendar alternative, multi-session day and session detail](phase-10-mockups/history.png)
-
-### Workout detail, workout editor and exercise sets — apply icon decisions above
-![Workout template flow](phase-10-mockups/workouts.png)
-
-### Exercise library, exercise editor and picker
-![Exercise management](phase-10-mockups/exercises.png)
-
-### Review, empty Progress and denied notification permission
-![Secondary states](phase-10-mockups/states.png)
+- Use the existing [ElectricLime](../../WorkoutBuddy/Shared/ElectricLime.swift) tokens and Avenir Next Condensed Heavy Italic for page titles. Use bold mixed-case section headings, slate groups, graphite backgrounds, secondary silver text, lime actions and coral destructive controls. Keep the spacing of the shipped screens. Existing app behavior and copy take priority.
 
 ## Implementation sequence
 
