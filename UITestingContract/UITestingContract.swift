@@ -38,6 +38,8 @@ nonisolated enum UITestingContract {
         static let history = "history"
         /// History plus an older Bench Press session and a heavier workout waiting for Save.
         static let records = "records"
+        /// Weighted history and an archived bodyweight exercise outside the default range.
+        static let progress = "progress"
     }
 
     /// The seeded templates (every scenario except `empty`).
@@ -204,6 +206,7 @@ nonisolated enum UITestingContract {
     nonisolated enum Progress {
         static let tab = "Progress"
         static let bench = "Bench Press"
+        static let archived = "Incline Push-Up with Alternating Shoulder Taps"
         static let overhead = "Overhead Press"
         static let showBench = "Show Bench Press progress"
         static let newRecords = "New Records"

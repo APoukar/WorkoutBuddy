@@ -19,14 +19,14 @@ nonisolated enum ProgressMessages {
     ) -> ExerciseProgressContent.RecordRow {
         guard let best else {
             return .init(
-                kind: kind, text: "\(RecordMessages.title(kind)) · \(noRecord)",
+                kind: kind, value: nil, date: nil,
                 spokenText: "\(RecordMessages.spokenTitle(kind)), \(noRecord)")
         }
         let date = Formatters.shortDate(best.date, locale: locale, timeZone: timeZone)
-        let detail = RecordMessages.detailText(kind, value: best.value, locale: locale)
+        let value = RecordMessages.valueText(best.value, locale: locale)
         let spoken = RecordMessages.spokenValue(best.value, locale: locale)
         return .init(
-            kind: kind, text: "\(detail) · \(date)",
+            kind: kind, value: value, date: date,
             spokenText: "\(RecordMessages.spokenTitle(kind)), \(spoken), \(date)")
     }
 }

@@ -46,7 +46,7 @@ struct UITestingScenarioTests {
     }
 
     @Test func everyScenarioButEmptyHasBothTemplates() throws {
-        for scenario in [UITestingLaunch.Scenario.templates, .inProgress, .nothingDone, .onSummary, .history, .records] {
+        for scenario in [UITestingLaunch.Scenario.templates, .inProgress, .nothingDone, .onSummary, .history, .records, .progress] {
             let tc = try make(scenario)
             #expect(Set(try workouts(tc).map(\.name)) == ["Short Rests", "Long Rests"], "\(scenario)")
         }

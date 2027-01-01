@@ -30,7 +30,7 @@ struct ExerciseProgressContentTests {
         #expect(recent.summary == "1 workout")
         #expect(!recent.isEmpty)
         #expect(content.records.map(\.kind) == RecordKind.allCases)
-        #expect(content.records.map(\.text) == [
+        #expect(content.records.map { [$0.title, $0.value, $0.date].compactMap { $0 }.joined(separator: " · ") } == [
             "Heaviest weight · 62.5\u{00A0}kg · Sep 13, 2020",
             "Best estimated 1RM · 68.8\u{00A0}kg · Sep 13, 2020",
             "Best set volume · 187.5\u{00A0}kg · Sep 13, 2020",
@@ -44,7 +44,7 @@ struct ExerciseProgressContentTests {
         #expect(charts.isEmpty)
         #expect(charts.summary == "0 workouts")
         #expect(!content.isEmpty)
-        #expect(content.records.allSatisfy { $0.text.contains("kg") })
+        #expect(content.records.allSatisfy { $0.value?.contains("kg") == true && $0.date != nil })
     }
 
     @Test func emptyHistoryHasNoAllDomain() {
@@ -59,7 +59,7 @@ struct ExerciseProgressContentTests {
         let content = ExerciseProgressContent(performances: [performance(first, kg: 0)])
         #expect(!content.charts(in: .all, now: now, calendar: cal).isEmpty)
         #expect(content.records.map(\.kind) == RecordKind.allCases)
-        #expect(content.records.allSatisfy { $0.text.hasSuffix(" · No record yet") })
+        #expect(content.records.allSatisfy { $0.value == nil && $0.date == nil })
         #expect(content.records[1].spokenText == "best estimated one-rep max, No record yet")
     }
 
@@ -70,7 +70,8 @@ struct ExerciseProgressContentTests {
         let charts = content.charts(in: .all, now: now, calendar: cal)
         #expect(charts.points.first?.estimatedOneRepMax == 14.8)
         let date = Formatters.shortDate(first, locale: locale, timeZone: utc)
-        #expect(content.records[1].text == "Best estimated 1RM · 14,8\u{00A0}kg · \(date)")
+        #expect(content.records[1].value == "14,8\u{00A0}kg")
+        #expect(content.records[1].date == date)
         #expect(content.records[1].spokenText == "best estimated one-rep max, 14,8 kilograms, \(date)")
     }
 }

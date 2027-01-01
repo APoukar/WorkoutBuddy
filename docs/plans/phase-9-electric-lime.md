@@ -1,8 +1,8 @@
 # Phase 9 — Electric Lime
 
-**Resume here.** The user chose Electric Lime revision 2. Step 1 committed as bdb174f. Step 2 committed as 8ea109d. Step 3 complete. The reviewer approved the contrast fix and the user accepted the result and approved the commit. Branch `phase-9-electric-lime` starts at `origin/main` e4cf4f2 (phase 6 PR #8). Phase 9 is a working number to avoid colliding with export (7) and the iOS 27 target change (8). Neither is a prerequisite. Check the actual deployment target before using newer APIs.
+**Resume here.** The user chose Electric Lime revision 2. Step 1 committed as bdb174f. Step 2 committed as 8ea109d. Step 3 committed as 685229d. Step 4 complete. The reviewer approved with no findings and the user accepted the result and approved the commit. Branch `phase-9-electric-lime` starts at `origin/main` e4cf4f2 (phase 6 PR #8). Phase 9 is a working number to avoid colliding with export (7) and the iOS 27 target change (8). Neither is a prerequisite. Check the actual deployment target before using newer APIs.
 
-**Next action** — resume with step 4 (exercise progress). The existing AGENTS.md edit predates this branch and is unrelated. Architecture review waived by the user for the handoff. The user requested implementation on 2026-12-31.
+**Next action** — resume with step 5 (completion summary). The existing AGENTS.md edit predates this branch and is unrelated. Architecture review waived by the user for the handoff. The user requested implementation on 2026-12-31.
 
 ## Step 1 evidence — 2026-12-31
 
@@ -28,6 +28,14 @@
 - `/tmp/Lime3Screens.xcresult` passed 1/1 temporary capture test. `/tmp/Lime3Shots/` contains `active.png`, `rest.png`, `paused.png`, `largeRest.png`, `largeCard.png` and `largePaused.png`. At AX5 the long workout title truncates as before and the bodyweight preview scrolls above the pinned buttons. Temporary capture code and fixture changes were removed before the final UI run. Manual VoiceOver and device acceptance remain with the user.
 
 - 2027-01-01 — The user approved the contrast fix. Paused elapsed-time caption contrast improved from about 3.1:1 to 5.0:1 at standard size and 4.9:1 at AX5. Compare `paused.png` and `largePaused.png` in `/tmp/Lime3Shots/` and `/tmp/Lime3After/`. The temporary capture and resume check passed 1/1 in `/tmp/Lime3Contrast.xcresult`. The original reviewer rechecked and approved with no remaining findings.
+
+## Step 4 evidence — 2027-01-01
+
+- Exercise progress keeps all three charts and five ranges. Each chart shows the latest in-range value and date. The four trophy rows show all-time bests with dates or “No record yet”. The exercise title wraps and archived exercises have a visible label. Changes are scoped to this destination from Progress or History. Calculations and persistence are unchanged.
+- iPhone 17 / iOS 27.0 test builds passed. `/tmp/Lime4Unit.xcresult` passed 26/26 (progress content, preview data, range rules, record messages and library). `/tmp/Lime4UI.xcresult` passed 7/7 (scenario unit test, all three ProgressUITests, both current-day and previous-month History detail tests, temporary screenshot test).
+- After adjusting margins around the count and chart endpoints and limiting the long title to AX1, `/tmp/Lime4Recheck.xcresult` passed 4/4 (ProgressUITests and temporary capture). XCUITest read the older max-weight point by date and spoken 55 kilograms. Manual VoiceOver remains with the user.
+- Screenshots in `/tmp/Lime4Final/` — `charts.png`, `estimated.png`, `records.png`, `archived.png`, `bodyweight.png` and `largeRecords.png`. The archived bodyweight scenario checks an empty 3M period, one workout in All and no positive records.
+- The single-point AX5 capture passed 1/1 in `/tmp/Lime4Point.xcresult`. `/tmp/Lime4Points/point1.png` shows the full zero-weight point. Temporary capture code removed. Independent review approved with no findings.
 
 ## Visual target
 
