@@ -86,6 +86,30 @@ nonisolated final class ProgressUITests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testProgressEmptyState() {
+        let app = launch()
+        app.tabBars.buttons[Progress.tab].tapSettled()
+        XCTAssertTrue(app.staticTexts["No progress yet"].waitForExistence(timeout: defaultTimeout))
+    }
+
+    @MainActor
+    func testProgressSearchWithNoMatches() {
+        let app = launch(scenario: UITestingContract.Scenario.progress)
+        app.tabBars.buttons[Progress.tab].tapSettled()
+        let archived = app.collectionViews.buttons[Progress.archived]
+        XCTAssertTrue(archived.waitForExistence(timeout: defaultTimeout))
+        XCTAssertTrue((archived.value as? String)?.contains("Last done") == true)
+
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: defaultTimeout))
+        search.tapSettled()
+        app.dismissKeyboardIntroductionIfPresent()
+        search.typeSlowly("zzzz")
+        XCTAssertTrue(app.staticTexts["No Results for “zzzz”"].waitForExistence(timeout: defaultTimeout))
+        XCTAssertFalse(archived.exists)
+    }
+
     /// Lists build rows lazily. Match by label across both text and combined accessibility elements.
     @MainActor
     private func assertListLabel(_ label: String, in app: XCUIApplication) {

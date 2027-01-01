@@ -61,13 +61,7 @@ struct WorkoutListView: View {
             }
             .safeAreaInset(edge: .top, spacing: 0) {
                 HStack {
-                    Text("WORKOUTS")
-                        .font(ElectricLime.heading)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                        .accessibilityLabel("Workouts")
-                        .accessibilityAddTraits(.isHeader)
+                    ElectricLime.PageTitle("Workouts")
                     Spacer()
                     Button { creating = true } label: {
                         Image(systemName: "plus")

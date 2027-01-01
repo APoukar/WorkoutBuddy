@@ -1,0 +1,68 @@
+# Phase 10 — Electric Lime throughout the app
+
+**Resume here.** Step 1 is implemented and verified on `phase-10-electric-lime`. It awaits explicit approval to commit. The user waived architecture review for this plan. Independent code review applies to each implementation step.
+
+**Next session** — check Git status, recent commits, this handoff and the relevant [FEATURES.md](../../FEATURES.md) sections. The next implementation step is step 2, History calendar and Recent workouts. Work one approved step at a time and wait for explicit approval before each commit. Never push without authorization.
+
+## Design decisions
+
+The user liked the shipped Phase 9 views. Extend their styling to the remaining in-app screens and presented sheets. Preserve those existing designs. **The following decisions supersede generated details in the boards.**
+
+- **History** keeps Recent workouts below the calendar. The calendar-only alternative was declined. Keep the existing day and session navigation.
+- **Progress landing** keeps searchable muscle groups, last-done dates and archived labels. Remove the repeated green arrows. Use a single disclosure chevron. No miniature charts.
+- **Settings** follows the first board with grouped controls, sound and haptic switches. Keep help text and permission handling.
+- **Workout and exercise editors** use icon buttons for Edit (lime pencil), Cancel (grey circle with xmark) and Save (lime circle with black checkmark). Keep disabled, validation, discard and confirmation states. Apply to creation and editing.
+- **Start Workout and Delete Exercise** were suggested for icon treatment. Proposed defaults are a centered lime play circle with a short Start Workout caption and a separated coral trash button for Delete Exercise. Keep the existing deletion safeguards. These two treatments are flexible. Preserve clear labels on repeated Delete Set actions.
+- **Set review** gets a light styling pass only. Match the active editor, omit the extra oversized review title and avoid further design exploration.
+- Use the existing [ElectricLime](../../WorkoutBuddy/Shared/ElectricLime.swift) tokens and Avenir Next Condensed Heavy Italic for page titles. Use bold mixed-case section headings, slate groups, graphite backgrounds, secondary silver text, lime actions and coral destructive controls. Keep the spacing of the shipped screens. Colours, labels, dates, tab icons and sample values in generated images are illustrative. Existing app behavior and copy take priority.
+
+## Visual references
+
+### Main tabs — use this History layout, omit the Progress arrows
+![History with recent workouts, Progress and Settings](phase-10-mockups/tabs.png)
+
+### History drill-down — use the middle and right screens
+![Calendar alternative, multi-session day and session detail](phase-10-mockups/history.png)
+
+### Workout detail, workout editor and exercise sets — apply icon decisions above
+![Workout template flow](phase-10-mockups/workouts.png)
+
+### Exercise library, exercise editor and picker
+![Exercise management](phase-10-mockups/exercises.png)
+
+### Review, empty Progress and denied notification permission
+![Secondary states](phase-10-mockups/states.png)
+
+## Implementation sequence
+
+1. [x] **Shared styling and Progress landing (F7–F8).** Start with ProgressTabView as a working example. Reuse the WorkoutListView header approach where native titles clip. Add only shared styles needed for cards, section headings, search, empty states and toolbar actions. Audit RootTabView, selected tab tint, navigation bars and sheet backgrounds in both system appearances. Retain native navigation, search, tab icons and keyboard behavior. Avoid changing unrelated system surfaces. Verify grouped rows, long names, archived entries, empty/no-match states and navigation to the shipped chart. Run relevant ProgressUITests.
+
+2. [ ] **History calendar and Recent workouts (F6).** Style HistoryView and its existing UICalendarView wrapper. Keep local dates, dots, today, month bounds, swipe, Today jump, empty state and day selection. Reuse HistoryLibrary.finishedDescriptor() results. Proposed limit is the latest three saved sessions by descending start time, independent of the displayed month. Include completed and ended-early sessions, exclude unsaved/in-progress sessions, hide the section when empty. Use referenced workout names, local start date and duration. Open detail directly by session ID even on multi-session days. Refresh after save or deletion. Document the addition in FEATURES.md F6. Test ordering, limit, eligibility and updates, plus HistoryUITests for direct detail, back, deletion and calendar routing.
+
+3. [ ] **History day and session detail (F6–F8).** Style HistoryDayView and SessionDetailView. Show day rows with start time and duration. Group duration and volume, then per-exercise set rows with actuals, changed plans, skipped/not performed and PR badges. Preserve ended-early state, Show Progress links, existing Records Achieved section after exercises and confirmed deletion. Keep archived/deleted references readable. Verify multiple sessions, no records, several records and recalculation after deletion with relevant HistoryUITests and ProgressUITests.
+
+4. [ ] **Settings and compact controls (F9).** Style SettingsView, Exercises link, first-set defaults, Weight Step, rest-end alerts and denied-permission Open Settings row. Reuse RepsStepper, WeightField and RestStepper across forms. Keep direct entry, units, increments, bounds, persistence and helper copy. Check toggles, keyboard dismissal, relaunch and notification permission states with targeted settings tests and simulator UI coverage. Add focused coverage where missing.
+
+5. [ ] **Exercise library, editing and picker (F1–F2).** Apply shared list styles to ExerciseListView and ExercisePickerView. Distinguish navigation chevrons from add controls. Keep muscle filter, search, Added state and existing selection rules. Style ExerciseEditorView for new/edit, custom defaults, validation, keyboard, archive/delete safeguards and icon actions. Test duplicate names, optional overrides, filtering and archive behavior with affected unit tests and relevant TemplateEditorUITests. Add UI checks for uncovered library actions.
+
+6. [ ] **Workout detail and template editing (F2–F3).** Style WorkoutDetailView, WorkoutEditorView and ExerciseSetsView. Align set numbers, summaries and rest times. Keep the pinned start control, blocked-start explanations, exercise reordering, add/remove, set editing, last-set protection, save/cancel and destructive confirmations. Verify long names, bodyweight, invalid input, discard, reorder, saved edits and launching a session with TemplateEditorUITests and affected SessionFlowUITests.
+
+7. [ ] **Set review and final consistency check (F3, F5).** Reuse the existing SetEditorContent and session controls in SetReviewView. Preserve previous/next, swipe, done/skipped changes, pause, return to current set or summary and recovery. Run ReviewSetsUITests and affected SessionEndUITests. Walk all four tabs, nested screens and sheets for unstyled backgrounds, controls, empty/error states and regressions to Phase 9. Record remaining manual checks and update FEATURES.md and this handoff.
+
+## Step 1 evidence — 2027-01-01
+
+- Progress uses the Electric Lime title in the native navigation bar, with an always-visible native search drawer. Inset muscle-group cards show the exercise name, Archived label when applicable, last-done date and the system chevron. Both empty states use the native unavailable view on graphite.
+- Workouts and Progress use graphite tab-bar styling and the native selected-tab indicator. Independent review identified that a root lime tint could recolour controls on light native sheets. Removed the root tint. The light captures also showed low-contrast tab icons over History and Settings when those tabs published dark bar preferences. History, Settings and editor sheets use their system appearance until their own steps.
+- The initial light run passed four checks and found two failures in the test helper that looked up the native search close button. The query correctly reached the no-match state, and the final test checks that state directly. The initial dark capture verified the full principal title, the archived long name at accessibility XXXL and the no-match state with a keyboard.
+
+- Debug test builds passed for iPhone 17 / iOS 27.0. All five Progress UI tests passed across `/tmp/Phase10Step1VerifiedLight.xcresult` (3/3 including capture) and `/tmp/Phase10Step1VerifiedDark.xcresult` (4/4 including capture). The tests covered empty, no-match, search-to-chart and range changes, archived bodyweight history, and saved records opened from History.
+- Screenshots are in `/tmp/Phase10Step1Evidence/light/` and `/tmp/Phase10Step1Evidence/dark/`. The Progress, no-match, large-text, Workouts and editor screenshots show the final styles for those screens. The History and Settings shots in those folders were captured before restoring their native tab-bar appearance.
+
+- The light contrast follow-up and History-to-chart rerun passed 2/2 in `/tmp/Phase10Step1TabContrast.xcresult`. Final light tab and empty-state captures are in `/tmp/Phase10Step1Evidence/tab-contrast/`. Both temporary screenshot harnesses were removed.
+- Independent review found the root tint issue and verified its removal and the final preference scope in code. The reviewer verified the initial light and dark results and screenshots. The reviewer hit its usage limit before checking the final follow-up bundle, which the main session verified. Manual VoiceOver and device acceptance remain with the user.
+
+## Acceptance and verification
+
+- Follow AGENTS.md for builds, targeted tests and independent read-only code review. Use iPhone 17 / iOS 27.0, respect the actual deployment target and count tests from xcresult. Combine affected simulator UI checks and screenshots in one pass per step. Record paths and findings here. Full regression suites and Release build stay in CI.
+- Preserve accessibility identifiers and spoken action names when replacing text. Provide at least 44 pt hit areas, adequate contrast, accessible disabled states and Dynamic Type layouts. Check long content and keyboard overlap. Leave manual acceptance and VoiceOver checks to the user.
+- Reuse existing data and routing. No migrations, record formula changes, timer changes, export work, deployment changes, widget redesign or app icon changes. Recent workouts is the only new feature in this phase.

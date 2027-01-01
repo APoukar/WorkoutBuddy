@@ -52,12 +52,14 @@ struct RootTabView: View {
         TabView {
             Tab("Workouts", systemImage: "dumbbell") {
                 WorkoutListView()
+                    .electricLimeTabBar()
             }
             Tab("History", systemImage: "calendar") {
                 HistoryView()
             }
             Tab("Progress", systemImage: "chart.line.uptrend.xyaxis") {
                 ProgressTabView()
+                    .electricLimeTabBar()
             }
             Tab("Settings", systemImage: "gearshape") {
                 SettingsView()
@@ -178,3 +180,11 @@ private struct RootPreview: View {
 #Preview("Recovery alert (running)") { RootPreview(.firstSet, launchCheckRan: false) }
 
 #Preview("Summary waiting for Save") { RootPreview(.finished, launchCheckRan: false) }
+
+private extension View {
+    func electricLimeTabBar() -> some View {
+        toolbarBackground(ElectricLime.background, for: .tabBar)
+            .toolbarBackground(.visible, for: .tabBar)
+            .toolbarColorScheme(.dark, for: .tabBar)
+    }
+}

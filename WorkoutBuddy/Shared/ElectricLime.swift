@@ -15,3 +15,39 @@ enum ElectricLime {
     static let heading = Font.custom("AvenirNextCondensed-HeavyItalic", size: 38, relativeTo: .largeTitle)
     static let cardTitle = Font.title2.bold()
 }
+
+extension ElectricLime {
+    struct PageTitle: View {
+        let title: String
+
+        init(_ title: String) {
+            self.title = title
+        }
+
+        var body: some View {
+            Text(title.uppercased())
+                .font(ElectricLime.heading)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .accessibilityLabel(title)
+                .accessibilityAddTraits(.isHeader)
+        }
+    }
+
+    struct SectionHeading: View {
+        let title: String
+
+        init(_ title: String) {
+            self.title = title
+        }
+
+        var body: some View {
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(.white)
+                .textCase(nil)
+                .accessibilityAddTraits(.isHeader)
+        }
+    }
+}
