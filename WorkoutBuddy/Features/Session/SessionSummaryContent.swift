@@ -6,7 +6,10 @@ nonisolated struct SessionSummaryContent: Equatable, Sendable {
     var title: String
     var durationText: String
     var spokenDurationText: String
-    var counts: [SessionMessages.CountLine]
+    let doneCount: Int
+    let skippedCount: Int
+    let notPerformedCount: Int
+    var showsTrophy: Bool { canSave && notPerformedCount == 0 }
     var volumeText: String
     var spokenVolumeText: String
     /// Whether Save is offered. Without a done set the summary offers Discard instead.
@@ -25,7 +28,9 @@ nonisolated struct SessionSummaryContent: Equatable, Sendable {
         title = SessionMessages.summaryTitle(endedEarly: stats.endedEarly || !stats.canSave)
         durationText = SessionMessages.durationText(stats, locale: locale)
         spokenDurationText = SessionMessages.spokenDurationText(stats, locale: locale)
-        counts = SessionMessages.countLines(for: stats)
+        doneCount = stats.doneCount
+        skippedCount = stats.skippedCount
+        notPerformedCount = stats.notPerformedCount
         volumeText = SessionMessages.volumeText(stats, locale: locale)
         spokenVolumeText = SessionMessages.spokenVolumeText(stats, locale: locale)
         canSave = stats.canSave

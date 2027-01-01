@@ -16,12 +16,14 @@ struct PausedOverlayView: View {
         ZStack {
             Rectangle()
                 .fill(.regularMaterial)
+                .overlay(ElectricLime.background.opacity(0.65))
                 .ignoresSafeArea()
             VStack(spacing: 16) {
-                Image(systemName: "pause.circle.fill")
-                    .font(.system(size: 64))
-                    .symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(.tint)
+                Image(systemName: "pause.fill")
+                    .font(.system(size: 44, weight: .bold))
+                    .foregroundStyle(.black)
+                    .frame(width: 88, height: 88)
+                    .background(ElectricLime.accent, in: Circle())
                     .accessibilityHidden(true)
                 Text(SessionMessages.pausedTitle)
                     .font(.largeTitle.bold())
@@ -29,26 +31,25 @@ struct PausedOverlayView: View {
                 // Frozen: the timer has a `pauseTime`.
                 ElapsedTimerText(
                     timer: timer, font: .system(.largeTitle, design: .rounded, weight: .semibold), alignment: .center)
+                    .foregroundStyle(Color.white, ElectricLime.secondaryText)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
             }
             .padding()
         }
         .bottomActionBar {
-            Button(action: onResume) {
-                Text(SessionMessages.resumeButton).frame(maxWidth: .infinity)
+            HStack(alignment: .top) {
+                SessionActionButton(title: "End workout", symbol: "stop.fill", style: .destructive,
+                                    spokenTitle: SessionMessages.endButton, action: onEnd)
+                    .accessibilityIdentifier(UITestingContract.Identifier.pausedEndWorkout)
+                    .sessionConfirmation($confirmation, onConfirm: onConfirm)
+                SessionActionButton(title: SessionMessages.resumeButton, symbol: "play.fill",
+                                    style: .primary, action: onResume)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.extraLarge)
-
-            Button(role: .destructive, action: onEnd) {
-                Text(SessionMessages.endButton).frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered)
-            .controlSize(.large)
-            .accessibilityIdentifier(UITestingContract.Identifier.pausedEndWorkout)
-            .sessionConfirmation($confirmation, onConfirm: onConfirm)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
+        .environment(\.colorScheme, .dark)
         .accessibilityAddTraits(.isModal)
     }
 }
@@ -65,8 +66,9 @@ struct PausedOverlayView: View {
             workoutName: "Push Day",
             timer: ElapsedTimerInfo(startedAt: .now.addingTimeInterval(-754), pausedDuration: 0, pausedAt: .now),
             setID: UUID(),
+            progress: .init(highlighted: 1, total: 3),
             exerciseName: "Bench Press",
-            position: "Exercise 1 of 3 · Set 1 of 3",
+            position: "Set 1 of 3",
             spokenPosition: "Exercise 1 of 3, set 1 of 3",
             initialReps: 10, initialKg: 62.5,
             nextText: "Next: Set 2 · 10 × 62.5 kg",

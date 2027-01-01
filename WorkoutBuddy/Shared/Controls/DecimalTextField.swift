@@ -28,6 +28,11 @@ struct DecimalTextField: UIViewRepresentable {
             rounded: true, monospacedDigits: true, maximumPointSize: 72
         )
 
+        static let activeSetValue = FontConfiguration(
+            textStyle: .largeTitle, pointSize: 58, weight: .bold,
+            rounded: true, monospacedDigits: true, maximumPointSize: 72
+        )
+
         func makeFont(compatibleWith traits: UITraitCollection? = nil) -> UIFont {
             guard let pointSize else { return .preferredFont(forTextStyle: textStyle) }
             var descriptor = UIFont.systemFont(ofSize: pointSize, weight: weight).fontDescriptor

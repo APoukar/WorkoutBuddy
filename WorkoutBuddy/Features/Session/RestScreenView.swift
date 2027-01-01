@@ -7,6 +7,7 @@ import SwiftUI
 struct RestScreenView: View {
     let workoutName: String
     let timer: ElapsedTimerInfo
+    let progress: SessionSnapshot.ExerciseProgress
     let rest: RestTimerInfo
     /// The done set Undo turns back to pending. `nil` disables Undo.
     let undoSetID: UUID?
@@ -19,6 +20,10 @@ struct RestScreenView: View {
     var body: some View {
         VStack(spacing: 0) {
             SessionHeaderView(workoutName: workoutName, timer: timer, onPause: onPause)
+            ExerciseProgressBar(progress: progress)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(SessionMessages.exercisePosition(index: progress.highlighted - 1, count: progress.total))
+                .accessibilityHidden(progress.highlighted == 0)
             ScrollView {
                 VStack(spacing: 24) {
                     Text(SessionMessages.restTitle)
@@ -29,17 +34,7 @@ struct RestScreenView: View {
                     RestRing(rest: rest)
                         .frame(maxWidth: 320)
 
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(SessionMessages.upNextTitle)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                        Text(upNext)
-                            .font(.title3.weight(.semibold))
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(SessionMessages.upNextTitle)
-                    .accessibilityValue(spokenUpNext)
+                    NextSetCard(text: upNext, spokenText: spokenUpNext, isRest: true)
                 }
                 .padding(.horizontal)
                 .padding(.vertical, 8)
@@ -47,22 +42,19 @@ struct RestScreenView: View {
             .accessibilityHiddenWhenCovered()
         }
         .bottomActionBar {
-            Button(action: onSkipRest) {
-                Text(SessionMessages.skipRestButton).frame(maxWidth: .infinity)
+            HStack(alignment: .top) {
+                SessionActionButton(title: SessionMessages.undoButton, symbol: "arrow.uturn.backward") {
+                    if let undoSetID { onUndo(undoSetID) }
+                }
+                .disabled(undoSetID == nil)
+                SessionActionButton(title: "Skip rest", symbol: "chevron.forward.2", style: .primary,
+                                    spokenTitle: SessionMessages.skipRestButton, action: onSkipRest)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.extraLarge)
-
-            Button {
-                if let undoSetID { onUndo(undoSetID) }
-            } label: {
-                Label(SessionMessages.undoButton, systemImage: "arrow.uturn.backward")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered)
-            .controlSize(.large)
-            .disabled(undoSetID == nil)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
+        .background(ElectricLime.background.ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
+        .environment(\.usesLimeControls, true)
     }
 }
 
@@ -81,7 +73,7 @@ private struct RestRing: View {
                 // Above the number, so VoiceOver reads "Rest remaining" before the value.
                 Text(SessionMessages.restRemainingCaption)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(ElectricLime.secondaryText)
                     .accessibilityLabel(SessionMessages.restRemainingLabel)
                 countdown
                     .font(.system(size: countdownSize, weight: .bold, design: .rounded))
@@ -90,6 +82,7 @@ private struct RestRing: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.3)
             }
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .padding(.horizontal, 32)
         }
         .aspectRatio(1, contentMode: .fit)
@@ -131,10 +124,10 @@ private struct RingShape: View {
 
     var body: some View {
         ZStack {
-            Circle().stroke(.quaternary, lineWidth: 14)
+            Circle().stroke(ElectricLime.control, lineWidth: 14)
             Circle()
                 .trim(from: 0, to: progress)
-                .stroke(.tint, style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                .stroke(ElectricLime.accent, style: StrokeStyle(lineWidth: 14, lineCap: .round))
                 .rotationEffect(.degrees(-90))
         }
         .padding(7)
@@ -146,6 +139,7 @@ private struct RingShape: View {
     RestScreenView(
         workoutName: "Push Day",
         timer: ElapsedTimerInfo(startedAt: .now.addingTimeInterval(-754), pausedDuration: 0, pausedAt: nil),
+        progress: .init(highlighted: 2, total: 5),
         rest: RestTimerInfo(endsAt: .now.addingTimeInterval(62), totalSeconds: 90, pausedAt: nil),
         undoSetID: UUID(),
         upNext: "Bench Press · Set 2 · 10 × 62.5 kg",
@@ -157,6 +151,7 @@ private struct RingShape: View {
     RestScreenView(
         workoutName: "Upper Body Hypertrophy and Mobility Day",
         timer: ElapsedTimerInfo(startedAt: .now.addingTimeInterval(-3_754), pausedDuration: 0, pausedAt: nil),
+        progress: .init(highlighted: 2, total: 5),
         rest: RestTimerInfo(endsAt: .now.addingTimeInterval(605), totalSeconds: 900, pausedAt: nil),
         undoSetID: UUID(),
         upNext: "Incline Dumbbell Bench Press with Neutral Grip · Set 3 · 15 × Bodyweight",
@@ -168,6 +163,7 @@ private struct RingShape: View {
     RestScreenView(
         workoutName: "Push Day",
         timer: ElapsedTimerInfo(startedAt: .now.addingTimeInterval(-754), pausedDuration: 0, pausedAt: nil),
+        progress: .init(highlighted: 2, total: 5),
         rest: RestTimerInfo(endsAt: .now.addingTimeInterval(62), totalSeconds: 90, pausedAt: nil),
         undoSetID: UUID(),
         upNext: "Bench Press · Set 2 · 10 × 62.5 kg",

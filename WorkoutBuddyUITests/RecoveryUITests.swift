@@ -61,7 +61,7 @@ nonisolated final class RecoveryUITests: XCTestCase {
 
         app.assertSummary(title: Spoken.workoutEnded)
         XCTAssertTrue(app.summaryLayer.staticTexts[Spoken.setsCompleted(1)].exists)
-        app.summaryLayer.buttons["Save"].tapSettled()
+        app.summarySave.tapSettled()
         app.assertNoSessionLayer()
         // A recovered session has no pushed detail screen under the cover: the list itself is showing.
         app.assertRow(longRests, valueContains: Spoken.lastDone)
@@ -147,7 +147,7 @@ nonisolated final class RecoveryUITests: XCTestCase {
         XCTAssertTrue(alert.waitForNonExistence(), "the alert didn't close")
         app.assertSummary(title: Spoken.workoutEnded)
         XCTAssertTrue(app.summaryLayer.staticTexts[Spoken.setsCompleted(1)].exists)
-        app.summaryLayer.buttons["Save"].tapSettled()
+        app.summarySave.tapSettled()
         app.assertNoSessionLayer()
         app.assertRow(longRests, valueContains: Spoken.lastDone)
         // One row only: the relaunch didn't seed the templates a second time.

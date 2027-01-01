@@ -128,8 +128,6 @@ struct SessionMessagesTests {
     }
 
     @Test func countTextsAndSingulars() {
-        #expect(SessionMessages.completedText(8) == "8 completed")
-        #expect(SessionMessages.skippedText(1) == "1 skipped")
         #expect(SessionMessages.notPerformedText(3) == "3 not performed")
         #expect(SessionMessages.spokenCompletedText(8) == "8 sets completed")
         #expect(SessionMessages.spokenCompletedText(1) == "1 set completed")
@@ -137,15 +135,6 @@ struct SessionMessagesTests {
         #expect(SessionMessages.spokenSkippedText(2) == "2 sets skipped")
         #expect(SessionMessages.spokenNotPerformedText(1) == "1 set not performed")
         #expect(SessionMessages.spokenNotPerformedText(3) == "3 sets not performed")
-    }
-
-    @Test func countLinesShowOnlyWhatHappened() {
-        let all = SessionMessages.countLines(for: stats(done: 8, skipped: 1, notPerformed: 3))
-        #expect(all.map(\.text) == ["8 completed", "1 skipped", "3 not performed"])
-        #expect(all.map(\.spokenText) == ["8 sets completed", "1 set skipped", "3 sets not performed"])
-        #expect(SessionMessages.countLines(for: stats(done: 1)).map(\.text) == ["1 completed"])
-        #expect(SessionMessages.countLines(for: stats(done: 2, skipped: 2)).map(\.text) == ["2 completed", "2 skipped"])
-        #expect(SessionMessages.countLines(for: stats(skipped: 3)).map(\.text) == ["0 completed", "3 skipped"])
     }
 
     @Test func durationAndVolumeTexts() {
@@ -169,10 +158,11 @@ struct SessionMessagesTests {
     }
 
     @Test func summaryLabels() {
-        #expect(SessionMessages.saveButton == "Save")
+        #expect(SessionMessages.saveButton == "Save Workout")
         #expect(SessionMessages.cancelButton == "Cancel")
         #expect(SessionMessages.durationLabel == "Duration")
-        #expect(SessionMessages.setsLabel == "Sets")
+        #expect(SessionMessages.completedLabel == "Sets done")
+        #expect(SessionMessages.skippedLabel == "Skipped")
         #expect(SessionMessages.volumeLabel == "Volume")
         #expect(SessionMessages.fallbackWorkoutName == "Workout")
     }

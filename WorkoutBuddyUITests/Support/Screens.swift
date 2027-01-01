@@ -14,6 +14,8 @@ extension XCUIApplication {
     var pausedLayer: XCUIElement { layer(UITestingContract.Identifier.paused) }
     var summaryLayer: XCUIElement { layer(UITestingContract.Identifier.summary) }
 
+    var summarySave: XCUIElement { summaryLayer.buttons["Save Workout"] }
+
     /// The summary's Volume element (label "Volume", value like "1,420 kilograms").
     var summaryVolume: XCUIElement {
         summaryLayer.descendants(matching: .any)

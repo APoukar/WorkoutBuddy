@@ -15,7 +15,7 @@ nonisolated final class ProgressUITests: XCTestCase {
         for label in [Progress.newRecords] + Progress.summaryRows {
             assertListLabel(label, in: app)
         }
-        app.summaryLayer.buttons["Save"].tapSettled()
+        app.summarySave.tapSettled()
         app.assertNoSessionLayer()
 
         app.openHistoryTab()
@@ -32,11 +32,28 @@ nonisolated final class ProgressUITests: XCTestCase {
     }
 
     @MainActor
+    func testArchivedBodyweightExerciseKeepsItsHistory() {
+        let app = launch(scenario: UITestingContract.Scenario.progress)
+        app.tabBars.buttons[Progress.tab].tapSettled()
+        let archived = app.collectionViews.buttons[Progress.archived]
+        XCTAssertTrue(archived.waitForExistence(timeout: defaultTimeout))
+        XCTAssertTrue((archived.value as? String)?.hasPrefix("Archived") == true)
+        archived.tapSettled()
+        XCTAssertTrue(app.staticTexts["No workouts in this period"].waitForExistence(timeout: defaultTimeout))
+        app.segmentedControls.buttons["All"].tapSettled()
+        XCTAssertTrue(app.staticTexts["1 workout"].waitForExistence(timeout: defaultTimeout))
+        assertListLabel("Max weight", in: app)
+        assertListLabel("Total volume", in: app)
+        assertListLabel("Estimated one-rep max", in: app)
+        assertListLabel("heaviest weight, No record yet", in: app)
+    }
+
+    @MainActor
     func testSearchAndChangeBenchPressRange() throws {
         try skipNearMidnight()
         let app = launch(scenario: UITestingContract.Scenario.records)
         app.assertSummary(title: UITestingContract.Spoken.workoutComplete)
-        app.summaryLayer.buttons["Save"].tapSettled()
+        app.summarySave.tapSettled()
         app.assertNoSessionLayer()
         app.tabBars.buttons[Progress.tab].tapSettled()
         let overhead = app.collectionViews.buttons[Progress.overhead]

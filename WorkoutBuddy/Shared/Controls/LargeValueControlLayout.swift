@@ -12,13 +12,14 @@ struct LargeValueControlLayout<Field: View>: View {
     let increment: () -> Void
     @ViewBuilder var field: Field
 
+    @Environment(\.usesLimeControls) private var lime
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(spacing: 8) {
             Text(label)
-                .font(.headline)
-                .foregroundStyle(.secondary)
+                .font(lime ? .title3.weight(.semibold) : .headline)
+                .foregroundStyle(lime ? Color.white : Color.secondary)
                 .accessibilityHidden(true)
             if dynamicTypeSize.isAccessibilitySize {
                 field
@@ -38,15 +39,21 @@ struct LargeValueControlLayout<Field: View>: View {
         .frame(maxWidth: .infinity)
     }
 
+    @ViewBuilder
     private func stepButton(_ symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+        let button = Button(action: action) {
             Image(systemName: symbol)
                 .font(.title2.weight(.semibold))
                 .frame(minWidth: 60, minHeight: 60)
+                .contentShape(Circle())
         }
-        .buttonStyle(.bordered)
-        .buttonBorderShape(.circle)
         .disabled(!enabled)
         .accessibilityHidden(true)
+        if lime {
+            button.buttonStyle(.plain)
+                .background(ElectricLime.card, in: Circle())
+        } else {
+            button.buttonStyle(.bordered).buttonBorderShape(.circle)
+        }
     }
 }

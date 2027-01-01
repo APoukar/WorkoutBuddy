@@ -9,6 +9,7 @@ struct SetScreenView: View {
     let workoutName: String
     let timer: ElapsedTimerInfo
     let setID: UUID
+    let progress: SessionSnapshot.ExerciseProgress
     let exerciseName: String
     let position: String
     let spokenPosition: String
@@ -27,6 +28,8 @@ struct SetScreenView: View {
     var body: some View {
         VStack(spacing: 0) {
             SessionHeaderView(workoutName: workoutName, timer: timer, onPause: onPause)
+            ExerciseProgressBar(progress: progress)
+                .accessibilityHidden(true)
             // Keyed by the set, so the reps and kg start over from the next set's pre-fill.
             SetEditor(
                 setID: setID,
@@ -47,6 +50,9 @@ struct SetScreenView: View {
                 onReviewPrevious: onReviewPrevious)
             .id(setID)
         }
+        .background(ElectricLime.background.ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
+        .environment(\.usesLimeControls, true)
     }
 }
 
@@ -92,37 +98,28 @@ private struct SetEditor: View {
             exerciseName: exerciseName, position: position, spokenPosition: spokenPosition,
             reps: $reps, kg: $kg, navigation: navigation
         ) {
-            if let onReviewPrevious {
-                Button(action: onReviewPrevious) {
-                    Label(SessionMessages.previousSetButton, systemImage: "chevron.backward")
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
-            }
+            EmptyView()
         } footer: {
-            Text(nextText)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityLabel(spokenNextText)
+            NextSetCard(text: nextText, spokenText: spokenNextText)
         }
         .bottomActionBar {
-            Button {
-                onDone(setID, reps, kg)
-            } label: {
-                Text(SessionMessages.doneButton).frame(maxWidth: .infinity)
+            HStack(alignment: .top) {
+                if let onReviewPrevious {
+                    SessionActionButton(title: "Previous", symbol: "chevron.backward",
+                                        spokenTitle: SessionMessages.previousSetButton, action: onReviewPrevious)
+                } else {
+                    Color.clear.frame(maxWidth: .infinity).frame(height: 56).accessibilityHidden(true)
+                }
+                SessionActionButton(title: SessionMessages.doneButton, symbol: "checkmark", style: .primary) {
+                    onDone(setID, reps, kg)
+                }
+                .accessibilityIdentifier(UITestingContract.Identifier.setDone)
+                SessionActionButton(title: "Skip set", symbol: "chevron.forward.2",
+                                    spokenTitle: SessionMessages.skipSetButton) {
+                    onSkip(setID)
+                }
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.extraLarge)
-            .accessibilityIdentifier(UITestingContract.Identifier.setDone)
-
-            Button {
-                onSkip(setID)
-            } label: {
-                Text(SessionMessages.skipSetButton).frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered)
-            .controlSize(.large)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
     }
 }
@@ -132,8 +129,9 @@ private struct SetEditor: View {
         workoutName: "Push Day",
         timer: ElapsedTimerInfo(startedAt: .now.addingTimeInterval(-754), pausedDuration: 0, pausedAt: nil),
         setID: UUID(),
+        progress: .init(highlighted: 1, total: 3),
         exerciseName: "Bench Press",
-        position: "Exercise 1 of 3 · Set 1 of 3",
+        position: "Set 1 of 3",
         spokenPosition: "Exercise 1 of 3, set 1 of 3",
         initialReps: 10, initialKg: 62.5,
         nextText: "Next: Set 2 · 10 × 62.5 kg",
@@ -146,8 +144,9 @@ private struct SetEditor: View {
         workoutName: "Core",
         timer: ElapsedTimerInfo(startedAt: .now.addingTimeInterval(-3_754), pausedDuration: 0, pausedAt: nil),
         setID: UUID(),
+        progress: .init(highlighted: 2, total: 2),
         exerciseName: "Plank",
-        position: "Exercise 2 of 2 · Set 3 of 3",
+        position: "Set 3 of 3",
         spokenPosition: "Exercise 2 of 2, set 3 of 3",
         initialReps: 30, initialKg: 0,
         nextText: SessionMessages.lastSet,
@@ -160,8 +159,9 @@ private struct SetEditor: View {
         workoutName: "Upper Body Hypertrophy and Mobility Day",
         timer: ElapsedTimerInfo(startedAt: .now.addingTimeInterval(-754), pausedDuration: 0, pausedAt: nil),
         setID: UUID(),
+        progress: .init(highlighted: 4, total: 12),
         exerciseName: "Incline Dumbbell Bench Press with Neutral Grip",
-        position: "Exercise 4 of 12 · Set 2 of 4",
+        position: "Set 2 of 4",
         spokenPosition: "Exercise 4 of 12, set 2 of 4",
         initialReps: 12, initialKg: 127.5,
         nextText: "Next: Overhead Triceps Extension with Rope · 12 × 27.5 kg",
@@ -174,8 +174,9 @@ private struct SetEditor: View {
         workoutName: "Push Day",
         timer: ElapsedTimerInfo(startedAt: .now.addingTimeInterval(-754), pausedDuration: 0, pausedAt: nil),
         setID: UUID(),
+        progress: .init(highlighted: 1, total: 3),
         exerciseName: "Bench Press",
-        position: "Exercise 1 of 3 · Set 1 of 3",
+        position: "Set 1 of 3",
         spokenPosition: "Exercise 1 of 3, set 1 of 3",
         initialReps: 10, initialKg: 62.5,
         nextText: "Next: Set 2 · 10 × 62.5 kg",
@@ -189,8 +190,9 @@ private struct SetEditor: View {
         workoutName: "Push Day",
         timer: ElapsedTimerInfo(startedAt: .now.addingTimeInterval(-754), pausedDuration: 0, pausedAt: nil),
         setID: UUID(),
+        progress: .init(highlighted: 1, total: 3),
         exerciseName: "Bench Press",
-        position: "Exercise 1 of 3 · Set 2 of 3",
+        position: "Set 2 of 3",
         spokenPosition: "Exercise 1 of 3, set 2 of 3",
         initialReps: 10, initialKg: 62.5,
         nextText: "Next: Set 3 · 10 × 62.5 kg",

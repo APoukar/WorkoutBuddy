@@ -12,6 +12,7 @@ struct LargeWeightControl: View {
     var label = "Weight (kg)"
 
     @AppStorage(AppSettings.Key.weightStep) private var stepRaw = AppSettings.Default.weightStep.rawValue
+    @Environment(\.usesLimeControls) private var lime
     @State private var text = ""
     @State private var isFocused = false
 
@@ -31,7 +32,7 @@ struct LargeWeightControl: View {
                 accessibilityLabel: "Weight in kilograms",
                 alignment: .center,
                 keyboardType: .decimalPad,
-                fontConfiguration: .largeValue
+                fontConfiguration: lime ? .activeSetValue : .largeValue
             )
             .frame(minWidth: 60, maxWidth: .infinity)
         }

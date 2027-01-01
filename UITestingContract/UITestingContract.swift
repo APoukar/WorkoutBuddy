@@ -6,6 +6,8 @@ import Foundation
 /// Foundation reads launch arguments as `-key value` pairs, so every option here takes an explicit value
 /// (`-uiTesting YES`): a flag without one could swallow the next pair, such as the region overrides.
 nonisolated enum UITestingContract {
+    static let addWorkoutButton = "workouts.add"
+
     nonisolated enum Argument {
         /// Switches the app into UI-testing mode. Only the value `YES` counts.
         static let uiTesting = "-uiTesting"
@@ -24,6 +26,7 @@ nonisolated enum UITestingContract {
         static let empty = "empty"
         /// The two templates "Short Rests" and "Long Rests".
         static let templates = "templates"
+        static let workoutList = "workoutList"
         /// The templates and a running "Long Rests" session: first set done, second skipped.
         static let inProgress = "inProgress"
         /// The templates and a running "Long Rests" session with only the first set skipped.
@@ -35,10 +38,13 @@ nonisolated enum UITestingContract {
         static let history = "history"
         /// History plus an older Bench Press session and a heavier workout waiting for Save.
         static let records = "records"
+        /// Weighted history and an archived bodyweight exercise outside the default range.
+        static let progress = "progress"
     }
 
     /// The seeded templates (every scenario except `empty`).
     nonisolated enum Workout {
+        static let longName = "Upper Body Strength and Conditioning with Extended Mobility Work"
         /// Rests of 10 s, 0 s and 10 s: the rest screen ends by itself.
         static let shortRests = "Short Rests"
         /// Rests of 600 s: all the time a test needs on the rest screen.
@@ -200,6 +206,7 @@ nonisolated enum UITestingContract {
     nonisolated enum Progress {
         static let tab = "Progress"
         static let bench = "Bench Press"
+        static let archived = "Incline Push-Up with Alternating Shoulder Taps"
         static let overhead = "Overhead Press"
         static let showBench = "Show Bench Press progress"
         static let newRecords = "New Records"

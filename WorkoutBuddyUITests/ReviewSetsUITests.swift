@@ -245,10 +245,10 @@ nonisolated final class ReviewSetsUITests: XCTestCase {
     func testReviewFromSummaryAndSkippingEverySetLeavesOnlyDiscard() {
         let app = launch(scenario: UITestingContract.Scenario.onSummary)
         app.assertSummary(title: Spoken.workoutComplete)
-        XCTAssertTrue(app.summaryLayer.buttons["Save"].exists)
+        XCTAssertTrue(app.summarySave.exists)
         // Review Sets is a list row below the counts and may be off screen (the list builds rows lazily).
         let reviewSets = app.summaryLayer.buttons[Spoken.reviewSets]
-        let saveButton = app.summaryLayer.buttons["Save"]
+        let saveButton = app.summarySave
         func reviewSetsIsClearOfBar() -> Bool {
             reviewSets.exists && reviewSets.frame.maxY <= saveButton.frame.minY
         }
@@ -288,7 +288,7 @@ nonisolated final class ReviewSetsUITests: XCTestCase {
         }
         app.assertSummary(title: Spoken.workoutEnded)
         XCTAssertTrue(app.summaryLayer.staticTexts[Spoken.setsSkipped(3)].exists, "not 3 sets skipped")
-        XCTAssertFalse(app.summaryLayer.buttons["Save"].exists, "Save is offered for a workout with no done set")
+        XCTAssertFalse(app.summarySave.exists, "Save is offered for a workout with no done set")
         XCTAssertTrue(app.summaryLayer.buttons[ID.summaryDiscardWorkout].exists, "no Discard Workout")
     }
 }

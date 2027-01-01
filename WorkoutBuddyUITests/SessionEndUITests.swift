@@ -49,7 +49,7 @@ nonisolated final class SessionEndUITests: XCTestCase {
         XCTAssertTrue(app.summaryLayer.staticTexts[Spoken.setsCompleted(1)].exists)
         XCTAssertTrue(app.summaryLayer.staticTexts[Spoken.setsNotPerformed(2)].exists)
 
-        app.summaryLayer.buttons["Save"].tapSettled()
+        app.summarySave.tapSettled()
         app.assertNoSessionLayer()
         // The workout's detail screen is still pushed under the cover; the list row is behind it.
         app.assertRowAfterSession(UITestingContract.Workout.longRests, valueContains: Spoken.lastDone)
@@ -131,7 +131,7 @@ nonisolated final class SessionEndUITests: XCTestCase {
 
         app.assertSummary(title: Spoken.workoutEnded)
         XCTAssertTrue(app.summaryLayer.staticTexts[Spoken.cannotSaveNote].exists, "no can't-save note")
-        XCTAssertFalse(app.summaryLayer.buttons["Save"].exists, "Save is offered for a workout with no done set")
+        XCTAssertFalse(app.summarySave.exists, "Save is offered for a workout with no done set")
         let discard = app.summaryLayer.buttons[ID.summaryDiscardWorkout]
         XCTAssertTrue(discard.exists, "no Discard Workout")
         discard.tapSettled()

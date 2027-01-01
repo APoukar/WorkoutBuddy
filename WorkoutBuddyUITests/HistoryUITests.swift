@@ -109,7 +109,7 @@ nonisolated final class HistoryUITests: XCTestCase {
         try skipNearMidnight()
         let app = launch(scenario: UITestingContract.Scenario.onSummary)
         app.assertSummary(title: UITestingContract.Spoken.workoutComplete)
-        app.summaryLayer.buttons["Save"].tapSettled()
+        app.summarySave.tapSettled()
         app.assertNoSessionLayer()
 
         app.openHistoryTab()

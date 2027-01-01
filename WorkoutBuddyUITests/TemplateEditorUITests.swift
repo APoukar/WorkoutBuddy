@@ -11,7 +11,7 @@ nonisolated final class TemplateEditorUITests: XCTestCase {
     @MainActor
     func testCreateWorkoutAndSeeItInTheList() {
         let app = launch()
-        app.navigationBars.buttons["New Workout"].tapSettled()
+        app.buttons[UITestingContract.addWorkoutButton].tapSettled()
 
         let name = app.textFields["Name"]
         XCTAssertTrue(name.waitForExistence(timeout: defaultTimeout))
@@ -54,6 +54,24 @@ nonisolated final class TemplateEditorUITests: XCTestCase {
         let start = app.buttons["Start Workout"]
         XCTAssertTrue(start.waitForExistence(timeout: defaultTimeout))
         XCTAssertTrue(start.isEnabled)
+    }
+
+    @MainActor
+    func testScrollToLongWorkoutName() {
+        let app = launch(scenario: UITestingContract.Scenario.workoutList)
+        let first = app.buttons[UITestingContract.Workout.longRests]
+        XCTAssertTrue(first.waitForExistence(timeout: defaultTimeout))
+        XCTAssertEqual(first.value as? String, "2 exercises, Not done yet")
+
+        let last = app.buttons[UITestingContract.Workout.longName]
+        XCTAssertFalse(last.exists && last.isHittable, "The long workout must start offscreen")
+        for _ in 0..<5 {
+            if last.exists && last.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(last.exists && last.isHittable, "Scrolling should reveal the long workout")
+        last.tapSettled()
+        XCTAssertTrue(app.buttons["Start Workout"].waitForExistence(timeout: defaultTimeout))
     }
 
     @MainActor

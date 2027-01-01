@@ -4,7 +4,9 @@ import Foundation
 nonisolated struct ExerciseProgressContent: Sendable {
     struct RecordRow: Identifiable, Equatable, Sendable {
         let kind: RecordKind
-        let text: String
+        let value: String?
+        let date: String?
+        var title: String { RecordMessages.title(kind) }
         let spokenText: String
 
         var id: RecordKind { kind }

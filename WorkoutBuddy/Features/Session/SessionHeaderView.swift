@@ -4,6 +4,7 @@ import SwiftUI
 /// the system, so it ticks on the second without redraws) and a Pause button. Without `onPause` (the
 /// review from the summary, where the time is frozen) there is no Pause button.
 struct SessionHeaderView: View {
+    @Environment(\.usesLimeControls) private var lime
     let workoutName: String
     let timer: ElapsedTimerInfo
     let onPause: (() -> Void)?
@@ -12,7 +13,7 @@ struct SessionHeaderView: View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(workoutName)
-                    .font(.headline)
+                    .font(lime ? .title2.bold() : .headline)
                     .lineLimit(1)
                     .accessibilityAddTraits(.isHeader)
                 ElapsedTimerText(timer: timer, font: .title3.weight(.semibold))
@@ -20,14 +21,20 @@ struct SessionHeaderView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             if let onPause {
-                Button(action: onPause) {
+                let pause = Button(action: onPause) {
                     Image(systemName: "pause.fill")
                         .font(.title3)
                         .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Circle())
                 }
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.circle)
                 .accessibilityLabel(SessionMessages.pauseLabel)
+                if lime {
+                    pause.buttonStyle(.plain)
+                        .foregroundStyle(ElectricLime.accent)
+                        .background(ElectricLime.card, in: Circle())
+                } else {
+                    pause.buttonStyle(.bordered).buttonBorderShape(.circle)
+                }
             }
         }
         .padding(.horizontal)

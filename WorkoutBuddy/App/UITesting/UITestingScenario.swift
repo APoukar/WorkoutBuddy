@@ -49,8 +49,12 @@ enum UITestingScenario {
         }
         let workouts = WorkoutLibrary(context: context)
         let created = now.addingTimeInterval(-3600)
-        _ = try workouts.save(
-            draft(name: UITestingContract.Workout.shortRests, rests: [10, 0, 10], bench: bench, press: press),
+        let exercises = ExerciseLibrary(context: context)
+        let first = scenario == .progress
+            ? try exercises.add(name: UITestingContract.Progress.archived, muscleGroup: .chest)
+            : bench
+        let shortRests = try workouts.save(
+            draft(name: UITestingContract.Workout.shortRests, rests: [10, 0, 10], bench: first, press: press),
             to: nil, now: created)
         let longRests = try workouts.save(
             draft(name: UITestingContract.Workout.longRests, rests: [600, 600, 600], bench: bench, press: press),
@@ -62,6 +66,19 @@ enum UITestingScenario {
         switch scenario {
         case .empty, .templates:
             break
+        case .progress:
+            try saveBenchSession(shortRests, sessions: sessions, start: at(150 * 86400), kg: 0)
+            try exercises.archive(first)
+            for (week, kg) in [75.0, 72.5, 65, 70, 65, 62.5, 60, 55].enumerated() {
+                try saveBenchSession(longRests, sessions: sessions, start: at(Double(week * 7 + 2) * 86400), kg: kg)
+            }
+        case .workoutList:
+            let names = (1...10).map { "Training day \($0)" } + [UITestingContract.Workout.longName]
+            for name in names {
+                _ = try workouts.save(
+                    draft(name: name, rests: [0, 0, 0], bench: bench, press: press),
+                    to: nil, now: created)
+            }
         case .inProgress:
             // First set done, second skipped, the current set is Overhead Press.
             let session = try sessions.start(longRests, now: at(300))

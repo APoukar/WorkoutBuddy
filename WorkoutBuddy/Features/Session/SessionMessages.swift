@@ -131,39 +131,18 @@ nonisolated enum SessionMessages {
         endedEarly ? "Workout Ended" : "Workout Complete"
     }
 
-    static let saveButton = "Save"
+    static let saveButton = "Save Workout"
     static let durationLabel = "Duration"
-    static let setsLabel = "Sets"
+    static let completedLabel = "Sets done"
+    static let skippedLabel = "Skipped"
     static let volumeLabel = "Volume"
 
-    /// "8 completed". Singular and plural read the same.
-    static func completedText(_ count: Int) -> String { "\(count) completed" }
-    static func skippedText(_ count: Int) -> String { "\(count) skipped" }
     static func notPerformedText(_ count: Int) -> String { "\(count) not performed" }
 
     /// "8 sets completed", "1 set skipped", "3 sets not performed".
     static func spokenCompletedText(_ count: Int) -> String { "\(SetSummary.count(count, "set")) completed" }
     static func spokenSkippedText(_ count: Int) -> String { "\(SetSummary.count(count, "set")) skipped" }
     static func spokenNotPerformedText(_ count: Int) -> String { "\(SetSummary.count(count, "set")) not performed" }
-
-    /// One row of set counts on the summary.
-    struct CountLine: Equatable, Sendable {
-        var text: String
-        var spokenText: String
-    }
-
-    /// The count rows to show: completed always, skipped and not performed only when above 0.
-    static func countLines(for stats: SessionStats) -> [CountLine] {
-        var lines = [CountLine(text: completedText(stats.doneCount), spokenText: spokenCompletedText(stats.doneCount))]
-        if stats.skippedCount > 0 {
-            lines.append(CountLine(text: skippedText(stats.skippedCount), spokenText: spokenSkippedText(stats.skippedCount)))
-        }
-        if stats.notPerformedCount > 0 {
-            lines.append(CountLine(
-                text: notPerformedText(stats.notPerformedCount), spokenText: spokenNotPerformedText(stats.notPerformedCount)))
-        }
-        return lines
-    }
 
     /// "1 hr, 5 min" for the summary's duration.
     static func durationText(_ stats: SessionStats, locale: Locale = .current) -> String {

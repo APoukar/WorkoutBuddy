@@ -27,22 +27,30 @@ struct SessionSummaryContentTests {
         #expect(content.spokenDurationText == "1 hour, 5 minutes")
         #expect(content.volumeText == "1,250\u{00A0}kg")
         #expect(content.spokenVolumeText == "1,250 kilograms")
-        #expect(content.counts.map(\.text) == ["2 completed", "1 skipped"])
+        #expect(content.doneCount == 2)
+        #expect(content.skippedCount == 1)
+        #expect(content.notPerformedCount == 0)
+        #expect(content.showsTrophy)
         #expect(content.canSave)
     }
 
     @Test func endedEarlyWorkout() {
         let content = content([.done, .notPerformed, .notPerformed])
         #expect(content.title == "Workout Ended")
-        #expect(content.counts.map(\.text) == ["1 completed", "2 not performed"])
-        #expect(content.counts.map(\.spokenText) == ["1 set completed", "2 sets not performed"])
+        #expect(content.doneCount == 1)
+        #expect(content.skippedCount == 0)
+        #expect(content.notPerformedCount == 2)
+        #expect(!content.showsTrophy)
         #expect(content.canSave)
     }
 
     @Test func pendingSetsOfAnEndedWorkoutShowAsNotPerformed() {
         let content = content([.done, .pending, .pending])
         #expect(content.title == "Workout Ended")
-        #expect(content.counts.map(\.text) == ["1 completed", "2 not performed"])
+        #expect(content.doneCount == 1)
+        #expect(content.skippedCount == 0)
+        #expect(content.notPerformedCount == 2)
+        #expect(!content.showsTrophy)
         #expect(content.canSave)
     }
 
@@ -52,7 +60,26 @@ struct SessionSummaryContentTests {
         #expect(content.title == "Workout Ended")
         #expect(content.durationText == "45 sec")
         #expect(content.volumeText == "0\u{00A0}kg")
-        #expect(content.counts.map(\.text) == ["0 completed", "2 skipped"])
+        #expect(content.doneCount == 0)
+        #expect(content.skippedCount == 2)
+        #expect(content.notPerformedCount == 0)
+        #expect(!content.showsTrophy)
+    }
+
+    @Test func completedBodyweightWorkoutShowsZeroSkippedAndZeroVolume() {
+        let summary = content([.done], kg: 0)
+        #expect(summary.showsTrophy)
+        #expect(summary.skippedCount == 0)
+        #expect(summary.spokenVolumeText == "0 kilograms")
+        #expect(summary.records.isEmpty)
+    }
+
+    @Test func endingEarlyWithSkippedSetsKeepsAllThreeCounts() {
+        let summary = content([.done, .skipped, .pending])
+        #expect(!summary.showsTrophy)
+        #expect(summary.doneCount == 1)
+        #expect(summary.skippedCount == 1)
+        #expect(summary.notPerformedCount == 1)
     }
 
     @Test func numbersFollowTheLocale() {
