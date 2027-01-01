@@ -1,17 +1,18 @@
 # WorkoutBuddy in Codex
 
-Read FEATURES.md for the product requirements and the applicable plan in docs/plans/ before implementation. Check the latest commits and the plan's review decisions for the last completed step. Preserve unrelated working tree changes.
-
 ## Working agreement
 
-Use Codex subagents for the roles below. Read the corresponding .claude/agents/<role>.md for the role's checklist and report format. Ignore Claude-specific tool and model settings. Only the main session coordinates agents, edits plans, changes project setup or commits.
+Use this workflow for Codex even when older plans or Claude role files describe different agent assignments or repeated test runs. Keep the approved plan’s scope, acceptance criteria and required checks.
 
-1. For a new phase, write a numbered plan in docs/plans/phase-<N>-<name>.md. Have an architect-reviewer independently check it. Discuss findings with the user before changing the plan. Get approval before committing the plan.
-2. For each approved step, send the plan path and step number to one implementer. Have it implement, add tests, build and test. Handle setup requests in the main session. Discuss design deviations with the user.
-3. Give a separate code-reviewer the plan, step and implementation report. Have it inspect the actual diff including new files, rerun checks and perform the planned runtime checks. Report findings to the user before applying fixes. Route agreed fixes through the implementer and verify again.
-4. Record agreed decisions and any plan changes in the phase plan. Respect manual verification steps. Wait for explicit user approval before committing. Keep each step in its own commit named like `Phase 6, step 4: Show records in session detail`. Never push without authorization.
+1. **Resume.** Prefer a fresh chat for each substantial step. Check Git status, recent commits, the current plan’s status and review decisions, then read the relevant requirements in `FEATURES.md` and the step in `docs/plans/`. Preserve unrelated changes. Keep progress updates brief and focused on milestones.
+2. **Plan.** For a new phase, write a numbered plan in `docs/plans/phase-<N>-<name>.md`. Have an independent architect-reviewer check it. Discuss findings with the user before revising the plan.
+3. **Implement directly.** The main session writes the code and tests, handles setup and applies agreed fixes. Work one approved step at a time. Discuss design deviations with the user and leave manual checks to them.
+4. **Verify once.** Run the planned builds and targeted tests. Combine simulator checks and requested screenshots in one pass when possible. Share concise results and paths to evidence. Repeat affected checks after changes, to investigate failures or uncertainty, or when the plan requires repeated runs.
+5. **Review independently.** Use a separate, read-only code-reviewer for every implementation step. Give the reviewer a fresh context with the plan path, step, change summary and verification evidence. Have it inspect the actual diff and new files, check the evidence and independently investigate gaps or risks. Avoid duplicate builds and tests. Use the relevant `.claude/agents/` reviewer checklist and report format, ignoring Claude-specific settings. Present findings to the user before fixes and have the reviewer recheck the affected changes.
+6. **Hand off and commit.** Keep the phase plan current with decisions, verification results, open issues and the next step so a new chat can resume. Only the main session may commit. **Wait for explicit user approval before every commit**, including plans and documentation. Keep one commit per step, including related plan changes, named like `Phase 6, step 4: Show records in session detail`. Never push without authorization.
 
 The following project conventions are adapted from CLAUDE.md. Keep them aligned when project settings change.
+
 ## Project
 WorkoutBuddy is an iPhone-only SwiftUI app: minimum iOS 18, SwiftData, local-only (no sync), English UI, weights in kg. `FEATURES.md` is the product spec. It defines features F1–F9, the data model (§4), what's out of scope (§5), defaults chosen for open points (§6) and the implementation phases (§7). Work is planned and built phase by phase from it.
 
@@ -37,7 +38,7 @@ xcodebuild test -project WorkoutBuddy.xcodeproj -scheme WorkoutBuddy -destinatio
 
 Tests and manual checks run on iOS 27 only (the user's decision, 2026-11-12: the app is for their own iPhone, which runs iOS 27). The deployment target is still iOS 18 (raising it to 27 is a planned task in `FEATURES.md` §7), so the compiler still requires `if #available` around newer APIs, but the `else` branch needs no real iOS 18 fallback: keep it as small as possible (nothing, or the simplest thing that compiles). If a minimum-OS check is ever needed, use `-destination 'platform=iOS Simulator,name=iPhone 16,OS=18.2'` with `-parallel-testing-enabled NO` (otherwise cloning the simulator sometimes fails).
 
-A plain `xcodebuild test` without `-only-testing` runs both the unit and the UI tests. For view or UI test changes, the reviewer runs UI checks on iOS 27. Follow the approved phase plan for local test scope when it reserves full runs for CI. Count tests from the `.xcresult` (`xcrun xcresulttool get test-results summary --path <bundle>`), not the console log.
+A plain `xcodebuild test` without `-only-testing` runs both the unit and the UI tests. For view or UI test changes, include UI checks on iOS 27 in the verification pass. Follow the approved phase plan for local test scope when it reserves full runs for CI. Count tests from the `.xcresult` (`xcrun xcresulttool get test-results summary --path <bundle>`), not the console log.
 
 **CI:** `.github/workflows/ci.yml` builds the app (Debug, plus a Release build to catch code that only compiles in Debug), then runs the unit tests and the UI tests as separate steps on the same simulator, on every pull request and every push to `main`. The UI tests run even if the unit tests failed, so both results show. It runs on GitHub's `xcode-27` runner, using iPhone 17 on the latest iOS simulator. CI doesn't test on iOS 18, and neither do local runs (see above). If a test fails, the `.xcresult` bundles (`UnitTests` and `UITests`) are uploaded as run artifacts.
 
