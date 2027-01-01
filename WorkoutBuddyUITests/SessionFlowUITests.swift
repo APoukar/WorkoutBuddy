@@ -74,7 +74,7 @@ nonisolated final class SessionFlowUITests: XCTestCase {
         XCTAssertTrue(volume.exists)
         XCTAssertEqual(volume.value as? String, UITestingContract.Spoken.plannedVolume)
 
-        app.summaryLayer.buttons["Save"].tapSettled()
+        app.summarySave.tapSettled()
         app.assertNoSessionLayer()
         // The workout's detail screen is still pushed under the cover; the list row is behind it.
         app.assertRowAfterSession(UITestingContract.Workout.shortRests, valueContains: UITestingContract.Spoken.lastDone)

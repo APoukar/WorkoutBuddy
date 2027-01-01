@@ -15,7 +15,7 @@ nonisolated final class ProgressUITests: XCTestCase {
         for label in [Progress.newRecords] + Progress.summaryRows {
             assertListLabel(label, in: app)
         }
-        app.summaryLayer.buttons["Save"].tapSettled()
+        app.summarySave.tapSettled()
         app.assertNoSessionLayer()
 
         app.openHistoryTab()
@@ -53,7 +53,7 @@ nonisolated final class ProgressUITests: XCTestCase {
         try skipNearMidnight()
         let app = launch(scenario: UITestingContract.Scenario.records)
         app.assertSummary(title: UITestingContract.Spoken.workoutComplete)
-        app.summaryLayer.buttons["Save"].tapSettled()
+        app.summarySave.tapSettled()
         app.assertNoSessionLayer()
         app.tabBars.buttons[Progress.tab].tapSettled()
         let overhead = app.collectionViews.buttons[Progress.overhead]

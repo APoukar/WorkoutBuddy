@@ -22,40 +22,20 @@ struct SessionSummaryView: View {
             previous: onReview.map { ReviewNavigation.Action(title: SessionMessages.reviewSetsButton, perform: $0) })
     }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         List {
-            // The title is part of the list, so it scrolls with it at large text sizes.
             Section {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(content.title)
-                        .font(.largeTitle.bold())
-                        .accessibilityAddTraits(.isHeader)
-                    Text(workoutName)
-                        .font(.title3)
-                        .foregroundStyle(.secondary)
-                        .reviewAccessibilityActions(navigation)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal)
-                .padding(.top, 8)
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
+                heading
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
             }
             Section {
-                LabeledContent(SessionMessages.durationLabel) { Text(content.durationText) }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(SessionMessages.durationLabel)
-                    .accessibilityValue(content.spokenDurationText)
-                LabeledContent(SessionMessages.volumeLabel) { Text(content.volumeText) }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(SessionMessages.volumeLabel)
-                    .accessibilityValue(content.spokenVolumeText)
+                statistics
+                    .listRowBackground(ElectricLime.card)
             }
-            Section(SessionMessages.setsLabel) {
-                ForEach(content.counts, id: \.text) { line in
-                    Text(line.text).accessibilityLabel(line.spokenText)
-                }
-            }
+            SessionRecordsSection(title: RecordMessages.newRecordsHeader, records: content.records)
             if let onReview {
                 Section {
                     Button(action: onReview) {
@@ -64,35 +44,136 @@ struct SessionSummaryView: View {
                             Spacer()
                             Image(systemName: "chevron.forward")
                                 .font(.footnote.weight(.semibold))
-                                .foregroundStyle(.tertiary)
+                                .foregroundStyle(ElectricLime.secondaryText)
                                 .accessibilityHidden(true)
                         }
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
                     }
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(.white)
+                    .listRowBackground(Color.clear)
                 }
             }
-            SessionRecordsSection(title: RecordMessages.newRecordsHeader, records: content.records)
         }
         .listStyle(.insetGrouped)
+        .listSectionSpacing(16)
+        .contentMargins(.top, 16, for: .scrollContent)
+        .scrollContentBackground(.hidden)
         .reviewSwipes(navigation)
         .accessibilityHiddenWhenCovered()
-        .bottomActionBar {
+        .bottomActionBar { actions }
+        .background(ElectricLime.background.ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
+        .environment(\.usesLimeControls, true)
+    }
+
+    private var heading: some View {
+        VStack(spacing: 10) {
+            Text(workoutName)
+                .font(.title3.bold())
+                .reviewAccessibilityActions(navigation)
+            Text(content.title.uppercased())
+                .font(ElectricLime.heading)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .accessibilityLabel(content.title)
+                .accessibilityAddTraits(.isHeader)
+            if content.showsTrophy {
+                HStack(spacing: 20) {
+                    Image(systemName: "sparkles")
+                    Image(systemName: "trophy").font(.system(size: 60))
+                    Image(systemName: "sparkles")
+                }
+                .font(.system(size: 22))
+                .foregroundStyle(ElectricLime.accent)
+                .accessibilityHidden(true)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+    }
+
+    private var statistics: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            pair {
+                stat(SessionMessages.durationLabel, content.durationText)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(SessionMessages.durationLabel)
+                    .accessibilityValue(content.spokenDurationText)
+            } second: {
+                stat(SessionMessages.completedLabel, String(content.doneCount),
+                     spokenLabel: SessionMessages.spokenCompletedText(content.doneCount))
+            }
+            Divider()
+            pair {
+                stat(SessionMessages.skippedLabel, String(content.skippedCount),
+                     spokenLabel: SessionMessages.spokenSkippedText(content.skippedCount))
+            } second: {
+                stat(SessionMessages.volumeLabel, content.volumeText)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(SessionMessages.volumeLabel)
+                    .accessibilityValue(content.spokenVolumeText)
+            }
+            if content.notPerformedCount > 0 {
+                Divider()
+                Text(SessionMessages.notPerformedText(content.notPerformedCount))
+                    .foregroundStyle(ElectricLime.secondaryText)
+                    .accessibilityLabel(SessionMessages.spokenNotPerformedText(content.notPerformedCount))
+            }
+        }
+        .padding(.vertical, 8)
+    }
+
+    private func pair<First: View, Second: View>(
+        @ViewBuilder _ first: () -> First, @ViewBuilder second: () -> Second
+    ) -> some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+        return layout {
+            first()
+            Divider()
+            second()
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func stat(_ title: String, _ value: String, spokenLabel: String? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.subheadline)
+                .foregroundStyle(ElectricLime.secondaryText)
+                .accessibilityHidden(true)
+            Text(value)
+                .font(.title2.bold().monospacedDigit())
+                .minimumScaleFactor(0.75)
+                .accessibilityLabel(spokenLabel ?? title)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var actions: some View {
+        VStack(spacing: 8) {
             if content.canSave {
                 Button(action: onSave) {
-                    Text(SessionMessages.saveButton).frame(maxWidth: .infinity)
+                    Label(SessionMessages.saveButton, systemImage: "checkmark")
+                        .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .controlSize(.extraLarge)
+                .tint(ElectricLime.accent)
+                .foregroundStyle(.black)
             } else {
                 Text(SessionMessages.cannotSaveNote)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(ElectricLime.secondaryText)
                     .multilineTextAlignment(.center)
                 Button(role: .destructive, action: onDiscard) {
                     Text(SessionMessages.discardButton).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .controlSize(.extraLarge)
+                .tint(ElectricLime.destructive)
+                .foregroundStyle(.black)
                 .accessibilityIdentifier(UITestingContract.Identifier.summaryDiscardWorkout)
                 .sessionConfirmation($confirmation, onConfirm: onConfirm)
             }
@@ -100,8 +181,11 @@ struct SessionSummaryView: View {
                 Text(SessionMessages.backToWorkoutButton).frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
-            .controlSize(.extraLarge)
+            .foregroundStyle(.white)
         }
+        .font(.headline)
+        .controlSize(.large)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }
 

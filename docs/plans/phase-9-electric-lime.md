@@ -1,8 +1,8 @@
 # Phase 9 — Electric Lime
 
-**Resume here.** The user chose Electric Lime revision 2. Step 1 committed as bdb174f. Step 2 committed as 8ea109d. Step 3 committed as 685229d. Step 4 complete. The reviewer approved with no findings and the user accepted the result and approved the commit. Branch `phase-9-electric-lime` starts at `origin/main` e4cf4f2 (phase 6 PR #8). Phase 9 is a working number to avoid colliding with export (7) and the iOS 27 target change (8). Neither is a prerequisite. Check the actual deployment target before using newer APIs.
+**Resume here.** The user chose Electric Lime revision 2. Step 1 committed as bdb174f. Step 2 committed as 8ea109d. Step 3 committed as 685229d. Step 4 committed as 88b1537. Step 5 complete. The independent reviewer approved with no findings and the user accepted the result and approved the commit. Branch `phase-9-electric-lime` starts at `origin/main` e4cf4f2 (phase 6 PR #8). Phase 9 is a working number to avoid colliding with export (7) and the iOS 27 target change (8). Neither is a prerequisite. Check the actual deployment target before using newer APIs.
 
-**Next action** — resume with step 5 (completion summary). The existing AGENTS.md edit predates this branch and is unrelated. Architecture review waived by the user for the handoff. The user requested implementation on 2026-12-31.
+**Status** — All five planned implementation steps are complete. Manual VoiceOver verification remains outstanding. The existing AGENTS.md edit predates this branch and is unrelated. Architecture review waived by the user for the handoff. The user requested implementation on 2026-12-31.
 
 ## Step 1 evidence — 2026-12-31
 
@@ -36,6 +36,14 @@
 - After adjusting margins around the count and chart endpoints and limiting the long title to AX1, `/tmp/Lime4Recheck.xcresult` passed 4/4 (ProgressUITests and temporary capture). XCUITest read the older max-weight point by date and spoken 55 kilograms. Manual VoiceOver remains with the user.
 - Screenshots in `/tmp/Lime4Final/` — `charts.png`, `estimated.png`, `records.png`, `archived.png`, `bodyweight.png` and `largeRecords.png`. The archived bodyweight scenario checks an empty 3M period, one workout in All and no positive records.
 - The single-point AX5 capture passed 1/1 in `/tmp/Lime4Point.xcresult`. `/tmp/Lime4Points/point1.png` shows the full zero-weight point. Temporary capture code removed. Independent review approved with no findings.
+
+## Step 5 evidence — 2027-01-01
+
+- The summary shows a trophy for completed workouts, with a quieter Workout Ended heading for early endings or no completed sets. The panel always shows duration, sets done, skipped (including zero) and volume. Unperformed sets appear separately. Stats stack at accessibility sizes. Record highlights use the existing calculations. Review Sets, swipe, Back to Workout and confirmed discard remain available as before.
+- The primary button now reads Save Workout. UI tests share the new lookup. Discard replaces Save when nothing was completed, with the original explanation.
+- iPhone 17 / iOS 27.0 test builds passed. `/tmp/Lime5Stats.xcresult` passed 124/124 (summary content, stats, messages, records and session end). The first test build exposed ambiguous array comparisons in new assertions, replaced with separate count checks.
+- `/tmp/Lime5End.xcresult` passed 4/5 including temporary capture. The volume query found the standalone caption before its value. Grouped duration and volume into one accessibility element each and removed the capture harness. `/tmp/Lime5UI.xcresult` passed 15/15 including all SessionEndUITests and ReviewSetsUITests and affected Progress, History, Recovery and SessionFlow tests.
+- Screenshots in `/tmp/Lime5Shots/` — `complete.png`, `early.png`, `discard.png`, `records.png`, `recordsScrolled.png`, `large.png`, `largeStats.png`, `bodyweight.png`. Captured before the accessibility grouping fix. Manual VoiceOver and device acceptance remain with the user.
 
 ## Visual target
 
