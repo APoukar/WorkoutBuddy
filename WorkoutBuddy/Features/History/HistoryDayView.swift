@@ -17,11 +17,26 @@ struct HistoryDayView: View {
     }
 
     var body: some View {
-        List(sessions) { session in
-            NavigationLink(value: HistoryRoute.session(session.id)) { row(for: session) }
+        List {
+            ElectricLime.PageTitle(title, wraps: true)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
+            ForEach(sessions) { session in
+                NavigationLink(value: HistoryRoute.session(session.id)) { row(for: session) }
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(RoundedRectangle(cornerRadius: 20).fill(ElectricLime.card))
+            }
         }
+        .listStyle(.insetGrouped)
+        .listRowSpacing(12)
+        .scrollContentBackground(.hidden)
+        .historyChrome()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1) }
+        }
     }
 
     private func row(for session: WorkoutSession) -> some View {
@@ -29,12 +44,20 @@ struct HistoryDayView: View {
         let snapshot = library.snapshot(of: session)
         let stats = SessionStats(snapshot, now: snapshot.endedAt ?? snapshot.startedAt)
         let name = session.workout?.name
-        return VStack(alignment: .leading, spacing: 2) {
-            Text(HistoryMessages.workoutName(name))
-            Text(HistoryMessages.dayRowDetail(startedAt: session.startedAt, stats: stats))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+        return HStack(spacing: 12) {
+            Image(systemName: "clock")
+                .foregroundStyle(ElectricLime.secondaryText)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(HistoryMessages.workoutName(name))
+                    .font(.headline)
+                Text(HistoryMessages.dayRowDetail(startedAt: session.startedAt, stats: stats))
+                    .font(.subheadline)
+                    .foregroundStyle(ElectricLime.secondaryText)
+            }
         }
+        .padding(.vertical, 6)
+        .frame(minHeight: 44, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
             HistoryMessages.spokenDayRow(name: name, startedAt: session.startedAt, stats: stats))

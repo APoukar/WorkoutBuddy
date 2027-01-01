@@ -16,6 +16,10 @@ struct ExerciseSetsView: View {
         // Empty when the exercise isn't in the draft: the screen then shows nothing.
         let sets = draft.sets(ofExercise: draftExerciseID)
         Form {
+            ElectricLime.PageTitle(title, wraps: true, compact: true)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
             // Keyed by set ID: WeightField keeps its text in @State, which index keys would leave on the wrong set.
             ForEach(Array(sets.enumerated()), id: \.element.id) { index, set in
                 Section {
@@ -26,11 +30,13 @@ struct ExerciseSetsView: View {
                         Button("Delete Set", role: .destructive) {
                             withAnimation { draft.removeSet(set.id, fromExercise: draftExerciseID) }
                         }
+                        .foregroundStyle(ElectricLime.destructive)
                         .accessibilityLabel(ExerciseSetsRules.deleteAccessibilityLabel(forSetAt: index))
                     }
                 } header: {
-                    Text(ExerciseSetsRules.sectionTitle(forSetAt: index))
+                    ElectricLime.SectionHeading(ExerciseSetsRules.sectionTitle(forSetAt: index))
                 }
+                .listRowBackground(ElectricLime.card)
             }
             if !sets.isEmpty {
                 Section {
@@ -38,13 +44,26 @@ struct ExerciseSetsView: View {
                         withAnimation { draft.addSet(toExercise: draftExerciseID) }
                     } label: {
                         Label("Add Set", systemImage: "plus.circle.fill")
+                            .foregroundStyle(ElectricLime.accent)
                     }
                 }
+                .listRowBackground(ElectricLime.card)
             }
         }
+        .listSectionSpacing(16)
+        .scrollContentBackground(.hidden)
+        .background(ElectricLime.background.ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
+        .environment(\.usesLimeControls, true)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+        .toolbarBackground(ElectricLime.background, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1) }
+        }
     }
 
     /// A binding to one value of one set, by ID. If the set is gone (for example while its row is

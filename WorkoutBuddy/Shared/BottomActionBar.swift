@@ -33,10 +33,13 @@ extension View {
 
 private struct BottomActionBar<Bar: View>: ViewModifier {
     @Environment(\.usesLimeControls) private var lime
+    let isPresented: Bool
     let bar: Bar
 
     func body(content: Content) -> some View {
-        if #available(iOS 26, *) {
+        if !isPresented {
+            content
+        } else if #available(iOS 26, *) {
             content.safeAreaBar(edge: .bottom, spacing: 0) { stack }
         } else {
             content.safeAreaInset(edge: .bottom, spacing: 0) { stack.background(.bar) }
@@ -53,7 +56,7 @@ private struct BottomActionBar<Bar: View>: ViewModifier {
 }
 
 extension View {
-    func bottomActionBar<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
-        modifier(BottomActionBar(bar: bar()))
+    func bottomActionBar<Bar: View>(isPresented: Bool = true, @ViewBuilder _ bar: () -> Bar) -> some View {
+        modifier(BottomActionBar(isPresented: isPresented, bar: bar()))
     }
 }

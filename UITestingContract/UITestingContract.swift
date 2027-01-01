@@ -17,6 +17,8 @@ nonisolated enum UITestingContract {
         static let store = "-uiTestingStore"
         /// `YES` keeps the disk store and the settings suite from the previous launch.
         static let keepData = "-uiTestingKeepData"
+        /// `YES` simulates denied notification permission without touching the system prompt.
+        static let notificationsDenied = "-uiTestingNotificationsDenied"
         /// The value that switches a flag on.
         static let yes = "YES"
     }
@@ -63,6 +65,7 @@ nonisolated enum UITestingContract {
     /// screen underneath stays in XCUITest's element tree. The others sit on leaf elements whose label is
     /// ambiguous or whose parts aren't reachable.
     nonisolated enum Identifier {
+        static let tabBar = "navigation.tabs"
         static let setScreen = "session.setScreen"
         static let restScreen = "session.restScreen"
         static let review = "session.review"
@@ -77,6 +80,9 @@ nonisolated enum UITestingContract {
         /// The large reps and kg controls, one adjustable element each (on the set screen and the review).
         static let repsControl = "session.reps"
         static let kgControl = "session.kg"
+        /// The editor's exercise reordering toggle. The template behind the sheet also has an Edit button.
+        static let workoutReorderExercises = "workouts.editor.reorderExercises"
+        static let historyRecentSession = "history.recent.session"
         /// The session detail's Delete toolbar button (the confirmation alert has a button with the same label).
         static let historyDeleteSession = "history.detail.delete"
         /// The zero-based position keeps repeated Show Progress links distinct even for equal names.
@@ -210,6 +216,7 @@ nonisolated enum UITestingContract {
         static let overhead = "Overhead Press"
         static let showBench = "Show Bench Press progress"
         static let newRecords = "New Records"
+        static let recordsAchieved = "Records Achieved"
         static let summaryRows = [
             "New record, Bench Press, heaviest weight, 70 kilograms",
             "New record, Bench Press, best estimated one-rep max, 93.3 kilograms",
@@ -219,8 +226,8 @@ nonisolated enum UITestingContract {
         static let recordSet = "Set 1, 10 reps at 70 kilograms, planned 10 reps at 60 kilograms"
             + ", personal record: heaviest weight, best estimated one-rep max, best set volume"
 
-        static func weightRecord(on date: Date) -> String {
-            "heaviest weight, 70 kilograms, \(shortDate(date))"
+        static func weightRecord(on date: Date, kg: Int = 70) -> String {
+            "heaviest weight, \(kg) kilograms, \(shortDate(date))"
         }
 
         static func shortDate(_ date: Date) -> String {

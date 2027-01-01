@@ -13,5 +13,60 @@ enum ElectricLime {
     static let destructive = Color(red: 1, green: 121/255, blue: 110/255)
 
     static let heading = Font.custom("AvenirNextCondensed-HeavyItalic", size: 38, relativeTo: .largeTitle)
+    static let compactHeading = Font.custom("AvenirNextCondensed-HeavyItalic", size: 32, relativeTo: .largeTitle)
     static let cardTitle = Font.title2.bold()
+}
+
+extension ElectricLime {
+    struct PageTitle: View {
+        let title: String
+        let wraps: Bool
+        let compact: Bool
+
+        init(_ title: String, wraps: Bool = false, compact: Bool = false) {
+            self.title = title
+            self.wraps = wraps
+            self.compact = compact
+        }
+
+        var body: some View {
+            Text(title.uppercased())
+                .font(compact ? ElectricLime.compactHeading : ElectricLime.heading)
+                .lineLimit(wraps ? nil : 1)
+                .minimumScaleFactor(0.5)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .accessibilityLabel(title)
+                .accessibilityAddTraits(.isHeader)
+        }
+    }
+
+    struct SectionHeading: View {
+        let title: String
+
+        init(_ title: String) {
+            self.title = title
+        }
+
+        var body: some View {
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(.white)
+                .textCase(nil)
+                .accessibilityAddTraits(.isHeader)
+        }
+    }
+}
+
+extension ElectricLime {
+    struct ToolbarIcon: View {
+        @Environment(\.isEnabled) private var isEnabled
+        let symbol: String
+        let color: Color
+
+        var body: some View {
+            Image(systemName: symbol)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(color.opacity(isEnabled ? 1 : 0.55))
+        }
+    }
 }

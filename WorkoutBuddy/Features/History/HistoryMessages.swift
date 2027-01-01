@@ -4,6 +4,7 @@ import Foundation
 /// session, so callers look them up from the references and pass them in.
 nonisolated enum HistoryMessages {
     static let tabTitle = "History"
+    static let recentTitle = "Recent workouts"
     static let emptyTitle = "No workouts yet"
     static let emptyMessage = "Saved workouts appear here."
     static let todayButton = "Today"

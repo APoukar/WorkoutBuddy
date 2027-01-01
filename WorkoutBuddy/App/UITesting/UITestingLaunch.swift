@@ -26,6 +26,7 @@ nonisolated struct UITestingLaunch: Equatable, Sendable {
     var store: Store = .memory
     /// Keeps the disk store and the settings suite from the previous launch, and seeds no scenario.
     var keepData = false
+    var notificationsDenied = false
 
     /// Scenarios go only into a fresh store: with keep data the previous launch's data is what's wanted.
     var seedsScenario: Bool { !keepData }
@@ -53,6 +54,8 @@ nonisolated struct UITestingLaunch: Equatable, Sendable {
             launch.store = store
         }
         launch.keepData = value(of: UITestingContract.Argument.keepData, in: arguments) == UITestingContract.Argument.yes
+        launch.notificationsDenied = value(of: UITestingContract.Argument.notificationsDenied, in: arguments)
+            == UITestingContract.Argument.yes
         return launch
     }
 

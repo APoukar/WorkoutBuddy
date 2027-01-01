@@ -132,3 +132,10 @@ extension XCUIApplication {
             "review status isn't \(status)", file: file, line: line)
     }
 }
+
+extension XCUIApplication {
+    func tabButton(_ title: String) -> XCUIElement {
+        descendants(matching: .any)[UITestingContract.Identifier.tabBar].buttons
+            .matching(NSPredicate(format: "label == %@", title)).firstMatch
+    }
+}

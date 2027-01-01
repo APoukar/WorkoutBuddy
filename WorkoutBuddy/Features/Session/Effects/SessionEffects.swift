@@ -36,12 +36,13 @@ protocol SessionEffects {
 }
 
 /// Does nothing. Used by unit tests, UI-testing mode and previews, so they never schedule notifications,
-/// show Live Activities or raise the permission prompt. It reports `.allowed`, so nothing permission-related shows.
+/// show Live Activities or raise the permission prompt. A preview or UI test can set the reported permission.
 struct NoSessionEffects: SessionEffects {
+    var authorization: NotificationAuthorization = .allowed
     func sessionChanged(_ state: SessionEffectsState) {}
     func appBecameActive(_ state: SessionEffectsState) {}
     func requestNotificationPermissionIfNeeded() {}
-    func notificationAuthorization() async -> NotificationAuthorization { .allowed }
+    func notificationAuthorization() async -> NotificationAuthorization { authorization }
     /// Nothing is ever scheduled, so the app plays the alert itself (phase 3 behaviour).
     func restEndAlertIsCovered(restEndsAt: Date) -> Bool { false }
 }
@@ -50,7 +51,7 @@ struct NoSessionEffects: SessionEffects {
 enum SessionEffectsProvider {
     static let current: any SessionEffects = {
         if isInert(environment: ProcessInfo.processInfo.environment, uiTesting: UITestingLaunch.current) {
-            return NoSessionEffects()
+            return NoSessionEffects(authorization: UITestingLaunch.current?.notificationsDenied == true ? .denied : .allowed)
         }
         return LiveSessionEffects.shared
     }()

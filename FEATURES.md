@@ -52,6 +52,7 @@ A personal iPhone app for planning gym workouts, running them set by set with gu
 - **Pause:** freezes the overall timer and any rest countdown. A paused overlay offers **Resume** and **End workout**.
 - **End early:** asks for confirmation, then shows the summary (F5); when it's saved, the remaining sets are saved as *not performed*. If no set was completed, the app offers to **discard** the session instead (see F5: a workout with no completed set is never saved).
 - **Earlier sets:** on the set screen or the summary, swipe right (or tap Previous Set / Review Sets) to look back at finished sets. A done set's reps and kg can be corrected, a skipped set can be marked as done and a done set as skipped; the workout's position and timers don't change.
+  - Review uses the active set editor's large reps and kg controls. The status badge identifies Done or Skipped. Previous and Next move between earlier sets, and a dedicated button returns to the current set or summary. Pause is available when reviewing from the active set. Review from the summary shows the frozen elapsed time.
 - **Robustness:** timers are calculated from stored timestamps, not by counting ticks, so they stay correct in the background. Session progress is saved after every action. If the app is killed, the next launch offers **Resume** or **End** (which shows the summary, where **Save** stores it).
 
 ### F4 — Lock Screen & background
@@ -74,6 +75,7 @@ A personal iPhone app for planning gym workouts, running them set by set with gu
 ### F6 — History calendar
 - **History tab**: month calendar, swipeable between months (up to the current one), with today highlighted and a **Today** button. Days with at least one finished session show a **dot**. A session belongs to the day it started, even if it ran past midnight.
 - Tap a day with a dot to open the **session detail**. If there were several sessions that day, a short list of them is shown first, oldest first. Days without a session can't be tapped (except today, which stays highlighted).
+- **Recent workouts** below the calendar shows up to three saved sessions by newest start time, across all months. Completed and ended-early sessions qualify. Each row shows the referenced workout name, local start date, and duration. Tapping a row opens that session directly, including on days with multiple sessions. The list refreshes when a session is saved or deleted and is hidden when empty.
 - **Session detail:** workout name, start time, duration and total volume, and "Ended early" for a session that was ended early. Each exercise lists its sets as actual `reps × kg`. Where the actual value differs from the plan, the plan is shown too. Skipped and not-performed sets are marked and show their plan, and PR sets get a badge.
 - A session can be deleted (with confirmation) to correct mistakes.
 
@@ -128,3 +130,5 @@ Apple Watch app · iPad · iCloud sync / import · HealthKit · interactive Live
 6. Progress charts + personal records (F7, F8)
 7. Export (F9)
 8. Raise the minimum to iOS 27 (not a feature; planned on its own): set the deployment target of every target to iOS 27.0, including the widget extension, remove the `if #available` checks for older iOS versions, and update §2 and `CLAUDE.md`. Decided 2026-11-12: the app is only for the owner's iPhone, which runs iOS 27; until then, tests run on iOS 27 only and `if #available` branches for older iOS stay minimal.
+9. Electric Lime styling for workout selection, the active session, the workout summary and exercise progress charts.
+10. Extend Electric Lime to History, Progress, Settings, workout and exercise editors, and set review. Add Recent workouts below the History calendar (F6).

@@ -38,6 +38,8 @@ struct WorkoutEditorView: View {
 
     private var library: WorkoutLibrary { WorkoutLibrary(context: context) }
 
+    private var title: String { workout == nil ? "New Workout" : "Edit Workout" }
+
     var body: some View {
         // Computed once per redraw.
         let nameError = library.validate(name: draft.name, excluding: workout)
@@ -47,27 +49,46 @@ struct WorkoutEditorView: View {
             Form {
                 nameSection(shownError: shownError)
                 exercisesSection
-                if workout != nil {
-                    Section {
-                        Button("Delete Workout", role: .destructive) { pendingDeletion = workout }
-                    }
-                }
             }
+            .bottomActionBar(isPresented: workout != nil) {
+                Button(role: .destructive) {
+                    pendingDeletion = workout
+                } label: {
+                    WorkoutActionLabel(title: "Delete Workout", symbol: "trash", destructive: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Delete Workout")
+            }
+            .environment(\.usesLimeControls, true)
+            .listSectionSpacing(16)
+            .scrollContentBackground(.hidden)
+            .background(ElectricLime.background.ignoresSafeArea())
+            .environment(\.colorScheme, .dark)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbarBackground(ElectricLime.background, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
             .environment(\.editMode, $editMode)
-            .navigationTitle(workout == nil ? "New Workout" : "Edit Workout")
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: WorkoutEditorRoute.self) { destination(for: $0) }
             .toolbar {
+                ToolbarItem(placement: .principal) { ElectricLime.PageTitle(title, compact: true) }
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { cancel(hasChanges: hasChanges) }
-                        .confirmationDialog("Discard Changes?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
-                            Button("Discard Changes", role: .destructive) { dismiss() }
-                            Button("Keep Editing", role: .cancel) {}
-                        }
+                    Button { cancel(hasChanges: hasChanges) } label: {
+                        ElectricLime.ToolbarIcon(symbol: "xmark", color: ElectricLime.secondaryText)
+                    }
+                    .accessibilityLabel("Cancel")
+                    .confirmationDialog("Discard Changes?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
+                        Button("Discard Changes", role: .destructive) { dismiss() }
+                        Button("Keep Editing", role: .cancel) {}
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save(hasChanges: hasChanges) }
-                        .disabled(!WorkoutEditorRules.canSave(draft, nameError: nameError))
+                    Button { save(hasChanges: hasChanges) } label: {
+                        ElectricLime.ToolbarIcon(symbol: "checkmark", color: ElectricLime.accent)
+                    }
+                    .accessibilityLabel("Save")
+                    .disabled(!WorkoutEditorRules.canSave(draft, nameError: nameError))
                 }
             }
             .onChange(of: draft.name) { hasEdited = true }
@@ -105,9 +126,10 @@ struct WorkoutEditorView: View {
             if let shownError {
                 Text(WorkoutMessages.message(for: shownError))
                     .font(.footnote)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(ElectricLime.destructive)
             }
         }
+        .listRowBackground(ElectricLime.card)
     }
 
     private var exercisesSection: some View {
@@ -137,24 +159,30 @@ struct WorkoutEditorView: View {
                     Text("Add Exercise").foregroundStyle(Color.primary)
                 } icon: {
                     Image(systemName: "plus.circle.fill")
+                        .foregroundStyle(ElectricLime.accent)
                 }
             }
         } header: {
             HStack {
-                Text("Exercises")
+                ElectricLime.SectionHeading("Exercises")
                 Spacer()
                 if !draft.exercises.isEmpty {
                     Button(editMode.isEditing ? "Done" : "Edit") {
                         withAnimation { editMode = editMode.isEditing ? .inactive : .active }
                     }
+                    .foregroundStyle(ElectricLime.accent)
+                    .frame(minHeight: 44)
                     .textCase(nil)
+                    .accessibilityIdentifier(UITestingContract.Identifier.workoutReorderExercises)
                 }
             }
         } footer: {
             if let issue = WorkoutEditorRules.footerIssue(for: draft) {
                 Text(WorkoutMessages.message(for: issue))
+                    .foregroundStyle(ElectricLime.secondaryText)
             }
         }
+        .listRowBackground(ElectricLime.card)
     }
 
     /// A row that looks and reads like a `NavigationLink` but pushes through `push`, which clears the name field's
@@ -178,7 +206,7 @@ struct WorkoutEditorView: View {
                 if !isInert {
                     Image(systemName: "chevron.right")
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color(uiColor: .tertiaryLabel))
+                        .foregroundStyle(ElectricLime.secondaryText)
                         .accessibilityHidden(true)
                 }
             }
@@ -193,7 +221,7 @@ struct WorkoutEditorView: View {
                 .foregroundStyle(Color.primary)
             Text(SetSummary.summary(of: row.sets.map(\.values)))
                 .font(.subheadline)
-                .foregroundStyle(Color.secondary)
+                .foregroundStyle(ElectricLime.secondaryText)
         }
     }
 

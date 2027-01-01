@@ -135,7 +135,8 @@ nonisolated final class ReviewSetsUITests: XCTestCase {
         // Swipes: right, right, left, left.
         app.swipeHorizontally(right: true)
         assertSkippedSet2Review(app)
-        XCTAssertTrue(app.reviewLayer.buttons["Pause"].exists, "the review opened from the set screen has no Pause")
+        app.pauseAndResume(from: app.reviewLayer)
+        assertSkippedSet2Review(app)
         app.swipeHorizontally(right: true)
         assertDoneSet1Review(app)
         app.swipeHorizontally(right: false)

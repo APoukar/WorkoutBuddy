@@ -104,7 +104,6 @@ struct ActiveSessionView: View {
                 reviewLayer(
                     at: reviewIndex, screen: screen, snapshot: snapshot, names: names, workoutName: workoutName,
                     timer: timer)
-                    .background(.background)
                     .id(reviewIdentity)
                     .transition(reduceMotion ? AnyTransition.opacity : AnyTransition(ReviewSlideTransition(direction: slide)))
                     .accessibilityHidden(paused)

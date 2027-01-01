@@ -12,6 +12,55 @@ nonisolated final class HistoryUITests: XCTestCase {
     }
 
     @MainActor
+    func testRecentWorkoutOpensDirectlyAndDeletionRefreshesTheList() throws {
+        try skipNearMidnight()
+        let beforeLaunch = Date.now
+        let app = launch(scenario: UITestingContract.Scenario.history)
+        app.openHistoryTab()
+        let afterLaunch = Date.now
+
+        func assertStartTime(offset: TimeInterval) {
+            let calendar = History.testCalendar
+            let midnight = calendar.startOfDay(for: beforeLaunch)
+            let firstStart = max(midnight, beforeLaunch - 7200) + offset
+            let lastStart = max(midnight, afterLaunch - 7200) + offset
+            let firstMinute = calendar.dateInterval(of: .minute, for: firstStart)?.start ?? firstStart
+            let style = Date.FormatStyle(
+                date: .complete, time: .shortened, locale: Locale(identifier: "en_US"),
+                calendar: calendar, timeZone: calendar.timeZone)
+            let labels = stride(from: firstMinute, through: lastStart, by: 60).map { $0.formatted(style) }
+            let start = app.staticTexts.matching(NSPredicate(format: "label IN %@", labels)).firstMatch
+            XCTAssertTrue(start.waitForExistence(timeout: defaultTimeout), "Expected start time in \(labels)")
+        }
+
+        let fifteenth = History.previousMonthFifteenth(now: .now)
+        app.goToPreviousMonth(showing: fifteenth)
+        let rows = app.buttons.matching(identifier: ID.historyRecentSession)
+        XCTAssertTrue(rows.element(boundBy: 2).waitForExistence(timeout: defaultTimeout))
+        XCTAssertEqual(rows.count, 3)
+
+        app.scrollViews.firstMatch.swipeUp()
+        rows.element(boundBy: 0).tapSettled()
+        app.assertDetail()
+        assertStartTime(offset: 1800)
+        app.goBack(from: UITestingContract.Workout.longRests)
+        XCTAssertTrue(app.navigationBars[History.tabLabel].waitForExistence(timeout: defaultTimeout))
+
+        rows.element(boundBy: 0).tapSettled()
+        app.assertDetail()
+        app.deleteSessionFromDetail(day: .now)
+        XCTAssertTrue(rows.element(boundBy: 2).waitForNonExistence())
+        XCTAssertEqual(rows.count, 2)
+        rows.element(boundBy: 0).tapSettled()
+        app.assertDetail()
+        assertStartTime(offset: 0)
+        app.goBack(from: UITestingContract.Workout.longRests)
+
+        app.buttons["Today"].tapSettled()
+        _ = app.waitForDayCell(.now, enabled: true)
+    }
+
+    @MainActor
     func testTodayOpensDayListThenDetail() throws {
         try skipNearMidnight()
         let app = launch(scenario: UITestingContract.Scenario.history)
@@ -115,6 +164,7 @@ nonisolated final class HistoryUITests: XCTestCase {
         app.openHistoryTab()
         let today = app.waitForDayCell(.now, enabled: true)
         XCTAssertTrue(today.images[History.dotIdentifier].waitForExistence(timeout: defaultTimeout), "no dot on today")
+        XCTAssertTrue(app.buttons[ID.historyRecentSession].waitForExistence(timeout: defaultTimeout))
         // One session: the detail opens directly.
         today.tapSettled()
         app.assertDetail()

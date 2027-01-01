@@ -22,18 +22,30 @@ struct ExercisePickerView: View {
             group: group)
         List {
             ForEach(sections) { section in
-                Section(section.group.displayName) {
+                Section {
                     ForEach(section.exercises) { exercise in
                         row(for: exercise)
                     }
+                } header: {
+                    ElectricLime.SectionHeading(section.group.displayName)
                 }
+                .listRowBackground(ElectricLime.card)
             }
         }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(ElectricLime.background.ignoresSafeArea())
         .overlay { emptyOverlay(emptyState) }
         .navigationTitle("Add Exercise")
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $searchText)
+        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: "Search exercises")
+        .environment(\.colorScheme, .dark)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+        .toolbarBackground(ElectricLime.background, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
+            ToolbarItem(placement: .principal) { ElectricLime.PageTitle("Add Exercise") }
             ToolbarItem(placement: .primaryAction) { filterMenu }
         }
     }
@@ -46,11 +58,18 @@ struct ExercisePickerView: View {
         } label: {
             // LabeledContent moves "Added" below the name at accessibility text sizes.
             LabeledContent {
-                if isAdded { Text("Added") }
+                if isAdded {
+                    Text("Added").foregroundStyle(ElectricLime.secondaryText)
+                } else {
+                    Image(systemName: "plus.circle.fill")
+                        .foregroundStyle(ElectricLime.accent)
+                        .accessibilityHidden(true)
+                }
             } label: {
-                Text(exercise.name)
+                Text(exercise.name).font(.headline)
             }
-            .foregroundStyle(isAdded ? Color.secondary : Color.primary)
+            .foregroundStyle(isAdded ? ElectricLime.secondaryText : Color.primary)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .disabled(isAdded)
@@ -67,6 +86,7 @@ struct ExercisePickerView: View {
         } label: {
             Image(systemName: ExercisePickerRules.filterSymbol(for: group))
         }
+        .tint(ElectricLime.accent)
         .accessibilityLabel(ExercisePickerRules.filterAccessibilityLabel)
         .accessibilityValue(ExercisePickerRules.filterAccessibilityValue(for: group))
     }

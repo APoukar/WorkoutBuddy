@@ -5,6 +5,7 @@ struct SessionRecordsSection: View {
     @Environment(\.usesLimeControls) private var lime
     let title: String
     let records: [RecordMessages.Row]
+    var limeBackgroundOpacity = 0.10
 
     var body: some View {
         if !records.isEmpty {
@@ -33,7 +34,7 @@ struct SessionRecordsSection: View {
                     Text(title)
                 }
             }
-            .listRowBackground(lime ? ElectricLime.accent.opacity(0.10) : nil)
+            .listRowBackground(lime ? ElectricLime.accent.opacity(limeBackgroundOpacity) : nil)
         }
     }
 }

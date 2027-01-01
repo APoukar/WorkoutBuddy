@@ -1,16 +1,26 @@
 import SwiftUI
 
 struct RestStepper: View {
+    @Environment(\.usesLimeControls) private var lime
     @Binding var seconds: Int
     var label = "Rest"
 
     var body: some View {
-        Stepper(
-            value: $seconds,
-            in: AppSettings.restRange,
-            step: AppSettings.restStep
-        ) {
-            LabeledContent(label, value: Formatters.rest(seconds: seconds))
+        Group {
+            if lime {
+                HStack {
+                    CompactStepperLabel(title: label, value: Formatters.rest(seconds: seconds))
+                    CompactStepperButtons(value: $seconds, range: AppSettings.restRange, step: AppSettings.restStep, label: label)
+                }
+            } else {
+                Stepper(
+                    value: $seconds,
+                    in: AppSettings.restRange,
+                    step: AppSettings.restStep
+                ) {
+                    LabeledContent(label, value: Formatters.rest(seconds: seconds))
+                }
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)

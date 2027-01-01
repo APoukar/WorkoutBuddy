@@ -25,46 +25,65 @@ struct WorkoutDetailView: View {
     var body: some View {
         let rows = rows
         let canStart = library.canStart(workout)
-        Group {
+        List {
+            ElectricLime.PageTitle(workout.name, wraps: true)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
             if rows.isEmpty {
                 ContentUnavailableView {
                     Label("No Exercises", systemImage: "dumbbell")
                 } description: {
                     Text("Edit this workout to add exercises.")
                 }
-            } else {
-                List {
-                    ForEach(rows) { row in
-                        Section(row.exercise?.name ?? "") {
-                            ForEach(Array(row.orderedSets.enumerated()), id: \.element.id) { index, set in
-                                setRow(index: index, set: set)
-                            }
-                        }
+                .listRowBackground(Color.clear)
+            }
+            ForEach(rows) { row in
+                Section {
+                    ForEach(Array(row.orderedSets.enumerated()), id: \.element.id) { index, set in
+                        setRow(index: index, set: set)
                     }
+                } header: {
+                    ElectricLime.SectionHeading(row.exercise?.name ?? "")
                 }
+                .listRowBackground(ElectricLime.card)
             }
         }
+        .listStyle(.insetGrouped)
+        .listSectionSpacing(16)
+        .scrollContentBackground(.hidden)
+        .background(ElectricLime.background.ignoresSafeArea())
         .bottomActionBar {
-            Button {
-                start()
-            } label: {
-                Text("Start Workout").frame(maxWidth: .infinity)
+            Button(action: start) {
+                WorkoutActionLabel(title: "Start Workout", symbol: "play.fill")
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
+            .buttonStyle(.plain)
+            .accessibilityLabel("Start Workout")
             .disabled(!WorkoutDetailRules.isStartEnabled(canStart: canStart, isSoftDeleted: workout.isSoftDeleted))
             if !canStart {
                 Text(WorkoutDetailRules.cannotStartHint)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(ElectricLime.secondaryText)
                     .multilineTextAlignment(.center)
             }
         }
+        .environment(\.usesLimeControls, true)
+        .environment(\.colorScheme, .dark)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+        .toolbarBackground(ElectricLime.background, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .tabBar)
+        .toolbarBackground(ElectricLime.background, for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
         .navigationTitle(workout.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1) }
             ToolbarItem(placement: .primaryAction) {
-                Button("Edit") { editing = true }
+                Button { editing = true } label: {
+                    ElectricLime.ToolbarIcon(symbol: "pencil", color: ElectricLime.accent)
+                }
+                .accessibilityLabel("Edit")
             }
         }
         .errorAlert($error, message: SessionMessages.failureMessage(for:))
@@ -76,11 +95,11 @@ struct WorkoutDetailView: View {
     @ViewBuilder
     private func setRow(index: Int, set: PlannedSet) -> some View {
         let values = SetValues(reps: set.reps, kg: set.kg, restSeconds: set.restSeconds)
-        let title = Text(ExerciseSetsRules.sectionTitle(forSetAt: index))
+        let title = Text(ExerciseSetsRules.sectionTitle(forSetAt: index)).font(.headline)
         let summary = Text(SetSummary.line(values))
         let rest = Label(Formatters.rest(seconds: set.restSeconds), systemImage: "timer")
             .font(.subheadline)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(ElectricLime.secondaryText)
         Group {
             if dynamicTypeSize.isAccessibilitySize {
                 // Too wide for two columns: stack the row.
@@ -101,6 +120,7 @@ struct WorkoutDetailView: View {
                 }
             }
         }
+        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(WorkoutDetailRules.setAccessibilityLabel(forSetAt: index, values: values))
     }

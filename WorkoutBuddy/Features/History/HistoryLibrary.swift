@@ -21,6 +21,14 @@ struct HistoryLibrary {
         try context.fetch(Self.finishedDescriptor())
     }
 
+    /// The latest three from the finished query, independent of the visible calendar month.
+    static func recentWorkouts(in finished: [WorkoutSession]) -> [WorkoutSession] {
+        Array(finished.sorted { left, right in
+            if left.startedAt != right.startedAt { return left.startedAt > right.startedAt }
+            return left.id.uuidString > right.id.uuidString
+        }.prefix(3))
+    }
+
     /// Lookup by ID. Deliberately has no status filter, and sessions of soft-deleted templates are found too.
     func session(id: UUID) -> WorkoutSession? {
         var descriptor = FetchDescriptor<WorkoutSession>(predicate: #Predicate { $0.id == id })

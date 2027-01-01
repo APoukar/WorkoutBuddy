@@ -26,6 +26,9 @@ struct HistoryCalendarView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> UICalendarView {
         let view = UICalendarView()
+        view.overrideUserInterfaceStyle = .dark
+        view.backgroundColor = .clear
+        view.tintColor = UIColor(ElectricLime.accent)
         view.calendar = calendar
         view.timeZone = calendar.timeZone
         view.delegate = context.coordinator
@@ -108,7 +111,7 @@ struct HistoryCalendarView: UIViewRepresentable {
             -> UICalendarView.Decoration?
         {
             guard let day = HistoryDay(dateComponents), days.contains(day) else { return nil }
-            return .default()
+            return .default(color: UIColor(ElectricLime.accent))
         }
 
         func dateSelection(_ selection: UICalendarSelectionSingleDate, canSelectDate dateComponents: DateComponents?)

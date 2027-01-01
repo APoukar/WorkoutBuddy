@@ -5,6 +5,7 @@ import SwiftUI
 struct WorkoutListView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.tabReselection) private var tabReselection
     @Query(filter: #Predicate<Workout> { !$0.isSoftDeleted }) private var workouts: [Workout]
 
     /// IDs, not models: the destination looks the template up again, so a deleted one can't leave a dangling value.
@@ -61,13 +62,7 @@ struct WorkoutListView: View {
             }
             .safeAreaInset(edge: .top, spacing: 0) {
                 HStack {
-                    Text("WORKOUTS")
-                        .font(ElectricLime.heading)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                        .accessibilityLabel("Workouts")
-                        .accessibilityAddTraits(.isHeader)
+                    ElectricLime.PageTitle("Workouts")
                     Spacer()
                     Button { creating = true } label: {
                         Image(systemName: "plus")
@@ -95,6 +90,7 @@ struct WorkoutListView: View {
             .workoutDeletionAlert($pendingDeletion, library: library, onFailure: { failure = $0 })
             .errorAlert($failure, message: WorkoutMessages.failureMessage(for:))
         }
+        .onChange(of: tabReselection) { path.removeAll() }
     }
 
     // MARK: Rows
@@ -134,6 +130,9 @@ struct WorkoutListView: View {
             WorkoutDetailView(workout: workout, onDeleted: { path = WorkoutListRules.path(afterDeleting: id, from: path) })
         } else {
             ContentUnavailableView("Workout Not Found", systemImage: "dumbbell")
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(ElectricLime.background.ignoresSafeArea())
+                .environment(\.colorScheme, .dark)
         }
     }
 }
