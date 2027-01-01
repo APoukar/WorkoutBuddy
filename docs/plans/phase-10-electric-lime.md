@@ -1,8 +1,8 @@
 # Phase 10 — Electric Lime throughout the app
 
-**Resume here.** Step 1 is implemented and verified on `phase-10-electric-lime`. It awaits explicit approval to commit. The user waived architecture review for this plan. Independent code review applies to each implementation step.
+**Resume here.** Step 1 is committed at `25310de`. Step 2 is implemented and verified and awaits commit approval. The user waived architecture review for this plan. Independent code review applies to each implementation step.
 
-**Next session** — check Git status, recent commits, this handoff and the relevant [FEATURES.md](../../FEATURES.md) sections. The next implementation step is step 2, History calendar and Recent workouts. Work one approved step at a time and wait for explicit approval before each commit. Never push without authorization.
+**Next session** — check Git status, recent commits, this handoff and the relevant [FEATURES.md](../../FEATURES.md) sections. The next implementation step is step 3, History day and session detail. Wait for explicit approval before each commit. Never push without authorization.
 
 ## Design decisions
 
@@ -37,7 +37,7 @@ The user liked the shipped Phase 9 views. Extend their styling to the remaining 
 
 1. [x] **Shared styling and Progress landing (F7–F8).** Start with ProgressTabView as a working example. Reuse the WorkoutListView header approach where native titles clip. Add only shared styles needed for cards, section headings, search, empty states and toolbar actions. Audit RootTabView, selected tab tint, navigation bars and sheet backgrounds in both system appearances. Retain native navigation, search, tab icons and keyboard behavior. Avoid changing unrelated system surfaces. Verify grouped rows, long names, archived entries, empty/no-match states and navigation to the shipped chart. Run relevant ProgressUITests.
 
-2. [ ] **History calendar and Recent workouts (F6).** Style HistoryView and its existing UICalendarView wrapper. Keep local dates, dots, today, month bounds, swipe, Today jump, empty state and day selection. Reuse HistoryLibrary.finishedDescriptor() results. Proposed limit is the latest three saved sessions by descending start time, independent of the displayed month. Include completed and ended-early sessions, exclude unsaved/in-progress sessions, hide the section when empty. Use referenced workout names, local start date and duration. Open detail directly by session ID even on multi-session days. Refresh after save or deletion. Document the addition in FEATURES.md F6. Test ordering, limit, eligibility and updates, plus HistoryUITests for direct detail, back, deletion and calendar routing.
+2. [x] **History calendar and Recent workouts (F6).** Style HistoryView and its existing UICalendarView wrapper. Keep local dates, dots, today, month bounds, swipe, Today jump, empty state and day selection. Reuse HistoryLibrary.finishedDescriptor() results. Proposed limit is the latest three saved sessions by descending start time, independent of the displayed month. Include completed and ended-early sessions, exclude unsaved/in-progress sessions, hide the section when empty. Use referenced workout names, local start date and duration. Open detail directly by session ID even on multi-session days. Refresh after save or deletion. Document the addition in FEATURES.md F6. Test ordering, limit, eligibility and updates, plus HistoryUITests for direct detail, back, deletion and calendar routing.
 
 3. [ ] **History day and session detail (F6–F8).** Style HistoryDayView and SessionDetailView. Show day rows with start time and duration. Group duration and volume, then per-exercise set rows with actuals, changed plans, skipped/not performed and PR badges. Preserve ended-early state, Show Progress links, existing Records Achieved section after exercises and confirmed deletion. Keep archived/deleted references readable. Verify multiple sessions, no records, several records and recalculation after deletion with relevant HistoryUITests and ProgressUITests.
 
@@ -60,6 +60,13 @@ The user liked the shipped Phase 9 views. Extend their styling to the remaining 
 
 - The light contrast follow-up and History-to-chart rerun passed 2/2 in `/tmp/Phase10Step1TabContrast.xcresult`. Final light tab and empty-state captures are in `/tmp/Phase10Step1Evidence/tab-contrast/`. Both temporary screenshot harnesses were removed.
 - Independent review found the root tint issue and verified its removal and the final preference scope in code. The reviewer verified the initial light and dark results and screenshots. The reviewer hit its usage limit before checking the final follow-up bundle, which the main session verified. Manual VoiceOver and device acceptance remain with the user.
+
+## Step 2 evidence — 2027-01-01
+
+- History uses the Electric Lime heading, graphite background and slate calendar card. The existing native calendar retains local dates, month bounds, navigation, today highlighting and day routing. History uses lime dots and a lime Today action. Native calendar controls keep their system tint.
+- Recent workouts is a separate group below the calendar. It reads the same finished-session query, shows the latest three by descending start time, and routes directly by session ID. Dates are local and durations reuse the existing pause-adjusted session stats. F6 now documents the feature.
+- iPhone 17 / iOS 27.0 Debug test build and `/tmp/Phase10Step2.xcresult` passed 31/31 (25 History unit tests and six History UI tests). Screenshots from that pass are `/tmp/Phase10Step2Evidence/current-month.png` and `/tmp/Phase10Step2Evidence/history.png` (previous month, scrolled to Recent workouts).
+- Independent review found an ambiguous same-day routing assertion and a misplaced contract comment. The test now checks the exact start time before and after deletion and the comment is attached to the Delete action again. The affected UI test passed 1/1 on iPhone 17 / iOS 27.0 in dark appearance in `/tmp/Phase10Step2RecentRecheck.xcresult`. Independent review approved with no open findings. Manual VoiceOver and device acceptance remain with the user.
 
 ## Acceptance and verification
 

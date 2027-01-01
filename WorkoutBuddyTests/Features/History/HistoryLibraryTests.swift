@@ -40,6 +40,30 @@ struct HistoryLibraryTests {
         #expect(result.map(\.id) == [first.id, second.id])
     }
 
+    @Test func recentWorkoutsUseFinishedHistoryAndUpdateAfterSaveAndDeletion() throws {
+        let f = try SessionFixture.make()
+        let oldest = try savedSession(f, at: t0)
+        let early = try savedSession(f, at: t0 + 2 * day, doAll: false)
+        let middle = try savedSession(f, at: t0 + day)
+        let newest = try savedSession(f, at: t0 + 3 * day)
+        let history = history(f)
+
+        func recentIDs() throws -> [UUID] {
+            HistoryLibrary.recentWorkouts(in: try history.finishedSessions()).map(\.id)
+        }
+
+        let (waiting, ids) = try f.start(at: t0 + 4 * day)
+        try f.lib.completeSet(in: waiting, setID: ids[0], reps: 10, kg: 60, now: waiting.startedAt + 10)
+        try f.lib.endEarly(in: waiting, now: waiting.startedAt + 20)
+        #expect(try recentIDs() == [newest.id, early.id, middle.id])
+
+        try f.lib.save(waiting)
+        #expect(try recentIDs() == [waiting.id, newest.id, early.id])
+        try history.delete(newest)
+        try history.delete(waiting)
+        #expect(try recentIDs() == [early.id, middle.id, oldest.id])
+    }
+
     @Test func runningAndWaitingForSaveSessionsAreExcluded() throws {
         let f = try SessionFixture.make()
         let saved = try savedSession(f, at: t0 + day)
