@@ -62,6 +62,26 @@ struct SessionSnapshotTests {
         #expect(snapshot.exerciseProgress(at: 119) == .init(highlighted: 120, total: 120))
     }
 
+    @Test func restKeepsCompletedExerciseHighlightedAcrossBoundaryAndPause() {
+        var snapshot = makeSnapshot(statuses: [.done, .done, .pending], pausedAt: at(20), restEndsAt: at(80))
+        let repeated = UUID()
+        for index in snapshot.entries.indices {
+            snapshot.entries[index].exerciseID = repeated
+        }
+        #expect(snapshot.screen(now: at(200)) == .rest(next: 2, remaining: 60))
+        #expect(snapshot.restProgress(before: 2) == .init(highlighted: 1, total: 2))
+        #expect(snapshot.undoTargetIndex(now: at(200)) == 1)
+        snapshot.pausedAt = nil
+        #expect(snapshot.screen(now: at(80)) == .set(2))
+        #expect(snapshot.exerciseProgress(at: 2) == .init(highlighted: 2, total: 2))
+    }
+
+    @Test func restWithinExerciseAndWithoutPreviousSet() {
+        let snapshot = makeSnapshot()
+        #expect(snapshot.restProgress(before: 1) == snapshot.exerciseProgress(at: 0))
+        #expect(snapshot.restProgress(before: 0) == .init(highlighted: 0, total: 2))
+    }
+
     // MARK: Elapsed
 
     @Test func elapsedRunsFromStart() {

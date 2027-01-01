@@ -29,8 +29,7 @@ struct SetScreenView: View {
         VStack(spacing: 0) {
             SessionHeaderView(workoutName: workoutName, timer: timer, onPause: onPause)
             ExerciseProgressBar(progress: progress)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 16)
+                .accessibilityHidden(true)
             // Keyed by the set, so the reps and kg start over from the next set's pre-fill.
             SetEditor(
                 setID: setID,
@@ -111,7 +110,7 @@ private struct SetEditor: View {
                 } else {
                     Color.clear.frame(maxWidth: .infinity).frame(height: 56).accessibilityHidden(true)
                 }
-                SessionActionButton(title: SessionMessages.doneButton, symbol: "checkmark", primary: true) {
+                SessionActionButton(title: SessionMessages.doneButton, symbol: "checkmark", style: .primary) {
                     onDone(setID, reps, kg)
                 }
                 .accessibilityIdentifier(UITestingContract.Identifier.setDone)
@@ -132,7 +131,7 @@ private struct SetEditor: View {
         setID: UUID(),
         progress: .init(highlighted: 1, total: 3),
         exerciseName: "Bench Press",
-        position: "Exercise 1 of 3 · Set 1 of 3",
+        position: "Set 1 of 3",
         spokenPosition: "Exercise 1 of 3, set 1 of 3",
         initialReps: 10, initialKg: 62.5,
         nextText: "Next: Set 2 · 10 × 62.5 kg",
@@ -147,7 +146,7 @@ private struct SetEditor: View {
         setID: UUID(),
         progress: .init(highlighted: 2, total: 2),
         exerciseName: "Plank",
-        position: "Exercise 2 of 2 · Set 3 of 3",
+        position: "Set 3 of 3",
         spokenPosition: "Exercise 2 of 2, set 3 of 3",
         initialReps: 30, initialKg: 0,
         nextText: SessionMessages.lastSet,
@@ -162,7 +161,7 @@ private struct SetEditor: View {
         setID: UUID(),
         progress: .init(highlighted: 4, total: 12),
         exerciseName: "Incline Dumbbell Bench Press with Neutral Grip",
-        position: "Exercise 4 of 12 · Set 2 of 4",
+        position: "Set 2 of 4",
         spokenPosition: "Exercise 4 of 12, set 2 of 4",
         initialReps: 12, initialKg: 127.5,
         nextText: "Next: Overhead Triceps Extension with Rope · 12 × 27.5 kg",
@@ -177,7 +176,7 @@ private struct SetEditor: View {
         setID: UUID(),
         progress: .init(highlighted: 1, total: 3),
         exerciseName: "Bench Press",
-        position: "Exercise 1 of 3 · Set 1 of 3",
+        position: "Set 1 of 3",
         spokenPosition: "Exercise 1 of 3, set 1 of 3",
         initialReps: 10, initialKg: 62.5,
         nextText: "Next: Set 2 · 10 × 62.5 kg",
@@ -193,7 +192,7 @@ private struct SetEditor: View {
         setID: UUID(),
         progress: .init(highlighted: 1, total: 3),
         exerciseName: "Bench Press",
-        position: "Exercise 1 of 3 · Set 2 of 3",
+        position: "Set 2 of 3",
         spokenPosition: "Exercise 1 of 3, set 2 of 3",
         initialReps: 10, initialKg: 62.5,
         nextText: "Next: Set 3 · 10 × 62.5 kg",

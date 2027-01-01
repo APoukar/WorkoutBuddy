@@ -54,6 +54,13 @@ nonisolated struct SessionSnapshot: Equatable, Sendable {
         ExerciseProgress(highlighted: entries[index].exerciseIndex + 1, total: exerciseCount)
     }
 
+    /// Rest belongs to the completed set, even when the next set starts another exercise.
+    /// A recovered rest with no preceding entry has no completed segment.
+    func restProgress(before next: Int) -> ExerciseProgress {
+        guard next > 0 else { return ExerciseProgress(highlighted: 0, total: exerciseCount) }
+        return exerciseProgress(at: next - 1)
+    }
+
     func setCount(ofExercise exerciseIndex: Int) -> Int {
         entries.filter { $0.exerciseIndex == exerciseIndex }.count
     }

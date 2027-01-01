@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The position text already announces the current exercise to VoiceOver.
+/// The set screen announces the position in text. Rest exposes it on the bar.
 struct ExerciseProgressBar: View {
     let progress: SessionSnapshot.ExerciseProgress
 
@@ -17,23 +17,25 @@ struct ExerciseProgressBar: View {
             }
         }
         .frame(height: 7)
-        .accessibilityHidden(true)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 16)
     }
 }
 
 struct NextSetCard: View {
     let text: String
     let spokenText: String
+    var isRest = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            if text == SessionMessages.lastSet {
+            if !isRest && text == SessionMessages.lastSet {
                 Text(text)
             } else {
                 Text("Next set")
                     .font(.subheadline)
                     .foregroundStyle(ElectricLime.secondaryText)
-                Text(text.trimmingPrefix("Next: "))
+                Text(isRest ? text : String(text.trimmingPrefix("Next: ")))
             }
         }
         .font(.headline)
@@ -41,28 +43,41 @@ struct NextSetCard: View {
         .padding()
         .background(ElectricLime.card, in: RoundedRectangle(cornerRadius: 18))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spokenText)
+        .accessibilityLabel(isRest ? SessionMessages.upNextTitle : spokenText)
+        .accessibilityValue(isRest ? spokenText : "")
     }
 }
 
 struct SessionActionButton: View {
     let title: String
     let symbol: String
-    var primary = false
+    enum Style {
+        case primary, secondary, destructive
+
+        var foreground: Color {
+            switch self {
+            case .primary: ElectricLime.accent
+            case .secondary: .white
+            case .destructive: ElectricLime.destructive
+            }
+        }
+    }
+
+    var style: Style = .secondary
     var spokenTitle: String?
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button(role: style == .destructive ? .destructive : nil, action: action) {
             VStack(spacing: 7) {
                 Image(systemName: symbol)
                     .font(.system(size: 24, weight: .bold))
-                    .foregroundStyle(primary ? Color.black : Color.white)
+                    .foregroundStyle(style == .primary ? Color.black : style.foreground)
                     .frame(width: 56, height: 56)
-                    .background(primary ? ElectricLime.accent : ElectricLime.control, in: Circle())
+                    .background(style == .primary ? ElectricLime.accent : ElectricLime.control, in: Circle())
                 Text(title)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(primary ? ElectricLime.accent : Color.white)
+                    .foregroundStyle(style.foreground)
             }
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())

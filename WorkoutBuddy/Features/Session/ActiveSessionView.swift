@@ -208,7 +208,7 @@ struct ActiveSessionView: View {
                 setID: entry.id,
                 progress: snapshot.exerciseProgress(at: index),
                 exerciseName: entry.exerciseID.flatMap { names[$0] } ?? SessionMessages.fallbackExerciseName,
-                position: SessionMessages.position(of: index, in: snapshot),
+                position: SessionMessages.setPosition(index: entry.setIndex, count: snapshot.setCount(ofExercise: entry.exerciseIndex)),
                 spokenPosition: SessionMessages.spokenPosition(of: index, in: snapshot),
                 initialReps: prefill.reps,
                 initialKg: prefill.kg,
@@ -232,6 +232,7 @@ struct ActiveSessionView: View {
             RestScreenView(
                 workoutName: workoutName,
                 timer: timer,
+                progress: snapshot.restProgress(before: next),
                 rest: RestTimerInfo(
                     endsAt: snapshot.restEndsAt ?? now.addingTimeInterval(TimeInterval(remaining)),
                     totalSeconds: total,

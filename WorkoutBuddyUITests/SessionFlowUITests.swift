@@ -165,7 +165,16 @@ nonisolated final class SessionFlowUITests: XCTestCase {
         app.setScreen.buttons[UITestingContract.Identifier.setDone].tapSettled()
 
         // "Long Rests" rests after every set, so the last Bench Press set is followed by a rest; then
-        // Overhead Press opens, done as planned.
+        // Undo still belongs to Bench Press until that rest ends.
+        app.assertRestScreen()
+        XCTAssertTrue(app.restScreen.descendants(matching: .any)["Exercise 1 of 2"].exists)
+        app.restScreen.buttons["Undo"].tapSettled()
+        app.assertSetScreen(
+            exercise: "Bench Press",
+            position: UITestingContract.Spoken.position(exercise: 1, of: 2, set: 2, of: 2))
+        XCTAssertEqual(ValueControl(identifier: UITestingContract.Identifier.kgControl, in: app.setScreen).value,
+                       "57.5 kilograms")
+        app.setScreen.buttons[UITestingContract.Identifier.setDone].tapSettled()
         app.assertRestScreen()
         app.restScreen.buttons["Skip Rest"].tapSettled()
         app.assertSetScreen(
