@@ -79,6 +79,8 @@ nonisolated enum UITestingContract {
         /// The large reps and kg controls, one adjustable element each (on the set screen and the review).
         static let repsControl = "session.reps"
         static let kgControl = "session.kg"
+        /// The editor's exercise reordering toggle. The template behind the sheet also has an Edit button.
+        static let workoutReorderExercises = "workouts.editor.reorderExercises"
         static let historyRecentSession = "history.recent.session"
         /// The session detail's Delete toolbar button (the confirmation alert has a button with the same label).
         static let historyDeleteSession = "history.detail.delete"

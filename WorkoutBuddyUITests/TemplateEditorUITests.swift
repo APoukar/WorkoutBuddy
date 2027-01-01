@@ -1,6 +1,6 @@
 import XCTest
 
-/// Smoke test of the phase 2 template editor, and a check that the settings are isolated per launch.
+/// Workout template creation and editing, and a check that settings are isolated per launch.
 /// `nonisolated` because `XCTestCase`'s initializers and `setUp` are; the tests drive `XCUIApplication`,
 /// which is main-actor API, so they are `@MainActor`.
 nonisolated final class TemplateEditorUITests: XCTestCase {
@@ -13,6 +13,7 @@ nonisolated final class TemplateEditorUITests: XCTestCase {
         let app = launch()
         app.buttons[UITestingContract.addWorkoutButton].tapSettled()
 
+        XCTAssertFalse(app.buttons["Save"].isEnabled)
         let name = app.textFields["Name"]
         XCTAssertTrue(name.waitForExistence(timeout: defaultTimeout))
         name.tapSettled()
@@ -42,9 +43,10 @@ nonisolated final class TemplateEditorUITests: XCTestCase {
         let reps = app.otherElements["Reps"]
         XCTAssertTrue(reps.waitForExistence(timeout: defaultTimeout))
         XCTAssertEqual(reps.value as? String, "10")
-        reps.incrementCompactStepper()
+        reps.incrementLimeStepper()
         XCTAssertTrue(reps.waitUntil("value == '11'"), "reps value: \(String(describing: reps.value))")
 
+        XCTAssertFalse(app.buttons["Delete Set 1"].exists)
         app.goBack(from: "Bench Press")
         app.buttons["Save"].tapSettled()
 
@@ -54,6 +56,8 @@ nonisolated final class TemplateEditorUITests: XCTestCase {
         let start = app.buttons["Start Workout"]
         XCTAssertTrue(start.waitForExistence(timeout: defaultTimeout))
         XCTAssertTrue(start.isEnabled)
+        XCTAssertTrue(app.descendants(matching: .any).matching(
+            NSPredicate(format: "label BEGINSWITH %@", "Set 1, 11 reps")).firstMatch.exists)
     }
 
     @MainActor
@@ -72,6 +76,67 @@ nonisolated final class TemplateEditorUITests: XCTestCase {
         XCTAssertTrue(last.exists && last.isHittable, "Scrolling should reveal the long workout")
         last.tapSettled()
         XCTAssertTrue(app.buttons["Start Workout"].waitForExistence(timeout: defaultTimeout))
+        let heading = app.collectionViews.staticTexts[UITestingContract.Workout.longName]
+        XCTAssertTrue(heading.waitForExistence(timeout: defaultTimeout))
+        XCTAssertTrue(heading.isHittable)
+    }
+
+    @MainActor
+    func testDiscardInvalidNameThenReorderAndSaveBodyweightSet() {
+        let app = launch(scenario: UITestingContract.Scenario.templates)
+        let workout = UITestingContract.Workout.longRests
+        app.buttons[workout].tapSettled()
+        XCTAssertTrue(app.buttons["Start Workout"].waitForExistence(timeout: defaultTimeout))
+        app.navigationBars[workout].buttons["Edit"].tapSettled()
+
+        let delete = app.buttons["Delete Workout"]
+        XCTAssertTrue(delete.waitForExistence(timeout: defaultTimeout))
+        XCTAssertLessThan(app.frame.maxY - delete.frame.maxY, 100, "Delete Workout should sit near the bottom edge")
+        delete.tapSettled()
+        let deleteAlert = app.alerts["Delete “\(workout)”?"]
+        XCTAssertTrue(deleteAlert.waitForExistence(timeout: defaultTimeout))
+        deleteAlert.buttons["Cancel"].tapSettled()
+        XCTAssertTrue(deleteAlert.waitForNonExistence())
+
+        let name = app.textFields["Name"]
+        name.tapSettled()
+        app.dismissKeyboardIntroductionIfPresent()
+        name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: workout.count))
+        XCTAssertTrue(app.staticTexts["Enter a name."].waitForExistence(timeout: defaultTimeout))
+        XCTAssertFalse(app.buttons["Save"].isEnabled)
+        app.buttons["Cancel"].tapSettled()
+        app.buttons["Discard Changes"].tapSettled()
+
+        XCTAssertTrue(app.collectionViews.staticTexts[workout].waitForExistence(timeout: defaultTimeout))
+        app.navigationBars[workout].buttons["Edit"].tapSettled()
+        XCTAssertEqual(name.value as? String, workout)
+        let press = app.buttons["Overhead Press"]
+        press.tapSettled()
+        let weight = app.textFields["Weight in kilograms"]
+        weight.tapSettled()
+        app.dismissKeyboardIntroductionIfPresent()
+        weight.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 2) + "0")
+        app.toolbars.buttons["Done"].tapSettled()
+        XCTAssertFalse(app.buttons["Delete Set 1"].exists)
+        app.goBack(from: "Overhead Press")
+
+        let editExercises = app.buttons[UITestingContract.Identifier.workoutReorderExercises]
+        editExercises.tapSettled()
+        let reorder = app.buttons["Reorder Overhead Press"]
+        XCTAssertTrue(reorder.waitForExistence(timeout: defaultTimeout))
+        let firstExercise = app.buttons["Reorder Bench Press"]
+            .coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: -0.25))
+        reorder.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.3, thenDragTo: firstExercise, withVelocity: .slow, thenHoldForDuration: 0.5)
+        editExercises.tapSettled()
+        app.buttons["Save"].tapSettled()
+
+        let bodyweight = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label BEGINSWITH %@", "Set 1, 8 reps, bodyweight")).firstMatch
+        XCTAssertTrue(bodyweight.waitForExistence(timeout: defaultTimeout))
+        app.buttons["Start Workout"].tapSettled()
+        app.assertSetScreen(
+            exercise: "Overhead Press", position: UITestingContract.Spoken.position(exercise: 1, of: 2, set: 1, of: 1))
     }
 
     @MainActor
