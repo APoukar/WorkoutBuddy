@@ -26,9 +26,33 @@ nonisolated final class ProgressUITests: XCTestCase {
         let link = app.buttons[UITestingContract.Identifier.historyShowProgress(section: 0)]
         XCTAssertTrue(link.waitForExistence(timeout: defaultTimeout))
         XCTAssertEqual(link.label, Progress.showBench)
+        for label in [Progress.recordsAchieved] + Progress.summaryRows {
+            assertListLabel(label, in: app)
+        }
+
+        // The list may have scrolled past the first exercise while checking the records.
+        scrollToBenchProgress(link, in: app)
         link.tapSettled()
         XCTAssertTrue(app.navigationBars[Progress.bench].waitForExistence(timeout: defaultTimeout))
         assertListLabel(Progress.weightRecord(on: .now), in: app)
+
+        app.goBack(from: Progress.bench)
+        app.assertDetail()
+        app.deleteSessionFromDetail(day: .now)
+        app.dayListRows.element(boundBy: 1).tapSettled()
+        app.assertDetail()
+        let list = app.collectionViews.firstMatch
+        for _ in 0..<4 { list.swipeUp() }
+        XCTAssertFalse(listLabel(Progress.recordsAchieved, in: app).exists)
+        for label in Progress.summaryRows {
+            XCTAssertFalse(listLabel(label, in: app).exists)
+        }
+
+        scrollToBenchProgress(link, in: app)
+        link.tapSettled()
+        XCTAssertTrue(app.navigationBars[Progress.bench].waitForExistence(timeout: defaultTimeout))
+        assertListLabel(Progress.weightRecord(on: UITestingContract.History.previousMonthFifteenth(now: .now), kg: 65),
+                        in: app)
     }
 
     @MainActor
@@ -110,10 +134,21 @@ nonisolated final class ProgressUITests: XCTestCase {
         XCTAssertFalse(archived.exists)
     }
 
+    @MainActor
+    private func scrollToBenchProgress(_ link: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<4 where !link.isHittable { app.collectionViews.firstMatch.swipeDown() }
+        XCTAssertTrue(link.isHittable, "Show Bench Press progress should be reachable")
+    }
+
+    @MainActor
+    private func listLabel(_ label: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+    }
+
     /// Lists build rows lazily. Match by label across both text and combined accessibility elements.
     @MainActor
     private func assertListLabel(_ label: String, in app: XCUIApplication) {
-        let row = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+        let row = listLabel(label, in: app)
         for _ in 0..<4 where !row.exists { app.collectionViews.firstMatch.swipeUp() }
         XCTAssertTrue(row.waitForExistence(timeout: defaultTimeout), "Missing \(label)")
     }

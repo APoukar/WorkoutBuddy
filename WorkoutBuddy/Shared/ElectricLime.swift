@@ -19,15 +19,17 @@ enum ElectricLime {
 extension ElectricLime {
     struct PageTitle: View {
         let title: String
+        let wraps: Bool
 
-        init(_ title: String) {
+        init(_ title: String, wraps: Bool = false) {
             self.title = title
+            self.wraps = wraps
         }
 
         var body: some View {
             Text(title.uppercased())
                 .font(ElectricLime.heading)
-                .lineLimit(1)
+                .lineLimit(wraps ? nil : 1)
                 .minimumScaleFactor(0.5)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .accessibilityLabel(title)

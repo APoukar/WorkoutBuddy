@@ -211,6 +211,7 @@ nonisolated enum UITestingContract {
         static let overhead = "Overhead Press"
         static let showBench = "Show Bench Press progress"
         static let newRecords = "New Records"
+        static let recordsAchieved = "Records Achieved"
         static let summaryRows = [
             "New record, Bench Press, heaviest weight, 70 kilograms",
             "New record, Bench Press, best estimated one-rep max, 93.3 kilograms",
@@ -220,8 +221,8 @@ nonisolated enum UITestingContract {
         static let recordSet = "Set 1, 10 reps at 70 kilograms, planned 10 reps at 60 kilograms"
             + ", personal record: heaviest weight, best estimated one-rep max, best set volume"
 
-        static func weightRecord(on date: Date) -> String {
-            "heaviest weight, 70 kilograms, \(shortDate(date))"
+        static func weightRecord(on date: Date, kg: Int = 70) -> String {
+            "heaviest weight, \(kg) kilograms, \(shortDate(date))"
         }
 
         static func shortDate(_ date: Date) -> String {

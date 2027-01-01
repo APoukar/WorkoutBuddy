@@ -45,13 +45,7 @@ struct HistoryView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
             }
-            .background(ElectricLime.background.ignoresSafeArea())
-            .environment(\.colorScheme, .dark)
-            .toolbarColorScheme(.dark, for: .navigationBar, .tabBar)
-            .toolbarBackground(ElectricLime.background, for: .tabBar)
-            .toolbarBackground(.visible, for: .tabBar)
-            .toolbarBackground(ElectricLime.background, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            .historyChrome()
             .navigationTitle(HistoryMessages.tabTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -168,4 +162,16 @@ struct HistoryView: View {
 
 #Preview("Empty") {
     HistoryView().modelContainer(WorkoutPreviewData.container())
+}
+
+
+extension View {
+    /// Scope the graphite treatment to the History screen publishing these bar preferences.
+    func historyChrome() -> some View {
+        background(ElectricLime.background.ignoresSafeArea())
+            .environment(\.colorScheme, .dark)
+            .toolbarColorScheme(.dark, for: .navigationBar, .tabBar)
+            .toolbarBackground(ElectricLime.background, for: .navigationBar, .tabBar)
+            .toolbarBackground(.visible, for: .navigationBar, .tabBar)
+    }
 }

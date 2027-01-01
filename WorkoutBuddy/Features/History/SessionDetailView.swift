@@ -36,9 +36,11 @@ struct SessionDetailView: View {
                 Color.clear
             }
         }
+        .historyChrome()
         .navigationTitle(content?.workoutName ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1) }
             if content != nil {
                 ToolbarItem(placement: .primaryAction) {
                     Button(role: .destructive) {
@@ -46,6 +48,7 @@ struct SessionDetailView: View {
                     } label: {
                         Label(HistoryMessages.deleteButton, systemImage: "trash")
                     }
+                    .tint(ElectricLime.destructive)
                     .accessibilityIdentifier(UITestingContract.Identifier.historyDeleteSession)
                 }
             }
@@ -64,46 +67,91 @@ struct SessionDetailView: View {
     private func list(_ content: SessionDetailContent) -> some View {
         List {
             Section {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 6) {
+                    ElectricLime.PageTitle(content.workoutName, wraps: true)
                     Text(content.startText)
+                        .font(.subheadline)
+                        .foregroundStyle(ElectricLime.secondaryText)
                     if let endedEarly = content.endedEarlyText {
-                        Text(endedEarly)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                        Label(endedEarly, systemImage: "stop.circle")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(ElectricLime.destructive)
                     }
                 }
-                LabeledContent(SessionMessages.durationLabel) { Text(content.durationText) }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(SessionMessages.durationLabel)
-                    .accessibilityValue(content.spokenDurationText)
-                LabeledContent(SessionMessages.volumeLabel) { Text(content.volumeText) }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(SessionMessages.volumeLabel)
-                    .accessibilityValue(content.spokenVolumeText)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
             }
+
+            Section {
+                statistics(content)
+                    .listRowBackground(ElectricLime.card)
+            }
+
             ForEach(content.sections) { section in
-                Section(section.name) {
+                Section {
                     ForEach(section.rows) { row in setRow(row) }
                     if let record = section.volumeRecord {
-                        Text(record.text)
+                        Label(record.text, systemImage: "trophy")
                             .font(.subheadline)
+                            .foregroundStyle(ElectricLime.accent)
                             .accessibilityLabel(record.spokenText)
                     }
                     if let id = section.progressExerciseID {
-                        NavigationLink("Show Progress", value: HistoryRoute.exercise(id))
-                            .accessibilityLabel("Show \(section.name) progress")
-                            .accessibilityIdentifier(UITestingContract.Identifier.historyShowProgress(section: section.id))
+                        NavigationLink(value: HistoryRoute.exercise(id)) {
+                            Label("Show Progress", systemImage: "chart.line.uptrend.xyaxis")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(ElectricLime.accent)
+                                .frame(minHeight: 44, alignment: .leading)
+                        }
+                        .accessibilityLabel("Show \(section.name) progress")
+                        .accessibilityIdentifier(UITestingContract.Identifier.historyShowProgress(section: section.id))
                     }
+                } header: {
+                    ElectricLime.SectionHeading(section.name)
                 }
+                .listRowBackground(ElectricLime.card)
             }
-            SessionRecordsSection(title: RecordMessages.recordsAchievedHeader, records: content.records)
+            SessionRecordsSection(
+                title: RecordMessages.recordsAchievedHeader, records: content.records, limeBackgroundOpacity: 0.16
+            )
+            .environment(\.usesLimeControls, true)
         }
+        .listStyle(.insetGrouped)
+        .listSectionSpacing(16)
+        .scrollContentBackground(.hidden)
+    }
+
+    private func statistics(_ content: SessionDetailContent) -> some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+        return layout {
+            stat(SessionMessages.durationLabel, value: content.durationText, spoken: content.spokenDurationText)
+            Divider()
+            stat(SessionMessages.volumeLabel, value: content.volumeText, spoken: content.spokenVolumeText)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.vertical, 6)
+    }
+
+    private func stat(_ title: String, value: String, spoken: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.subheadline)
+                .foregroundStyle(ElectricLime.secondaryText)
+            Text(value)
+                .font(.title2.bold().monospacedDigit())
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue(spoken)
     }
 
     @ViewBuilder
     private func setRow(_ row: SessionDetailContent.SetRow) -> some View {
         let title = HStack(spacing: 6) {
-            Text(row.title)
+            Text(row.title).font(.subheadline.weight(.semibold))
             if !row.recordKinds.isEmpty {
                 HStack(spacing: 4) {
                     Image(systemName: "trophy.fill")
@@ -111,15 +159,17 @@ struct SessionDetailView: View {
                     Text("PR")
                         .font(.caption.weight(.semibold))
                 }
-                .foregroundStyle(.primary)
+                .foregroundStyle(.black)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
-                .background(.quaternary, in: Capsule())
+                .background(ElectricLime.accent, in: Capsule())
             }
         }
         let primary = Text(row.primaryText)
+            .font(.body.weight(row.status == .done ? .semibold : .regular))
+            .foregroundStyle(row.status == .done ? Color.white : ElectricLime.secondaryText)
         let planned = row.plannedText.map {
-            Text($0).font(.subheadline).foregroundStyle(.secondary)
+            Text($0).font(.subheadline).foregroundStyle(ElectricLime.secondaryText)
         }
         Group {
             if dynamicTypeSize.isAccessibilitySize {
@@ -141,6 +191,7 @@ struct SessionDetailView: View {
                 }
             }
         }
+        .padding(.vertical, 4)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(row.spokenText)
     }
