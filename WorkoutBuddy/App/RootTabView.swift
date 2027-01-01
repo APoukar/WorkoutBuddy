@@ -14,6 +14,8 @@ struct RootTabView: View {
     @Query private var activeSessions: [WorkoutSession]
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
+    @State private var selectedTab: WorkoutBuddyTab = .workouts
+    @State private var tabReselections: [WorkoutBuddyTab: Int] = [:]
     @State private var launchCheckDone = RootTabView.launchCheckRan
     /// The interrupted workout waiting for an answer. The cover stays away while it's set. The alert is
     /// driven by it, so any plain dismissal counts as Resume and it can't get stuck.
@@ -49,21 +51,30 @@ struct RootTabView: View {
     }
 
     var body: some View {
-        TabView {
-            Tab("Workouts", systemImage: "dumbbell") {
+        TabView(selection: $selectedTab) {
+            Tab(value: WorkoutBuddyTab.workouts) {
                 WorkoutListView()
-                    .electricLimeTabBar()
+                    .environment(\.tabReselection, tabReselections[.workouts, default: 0])
+                    .toolbar(.hidden, for: .tabBar)
             }
-            Tab("History", systemImage: "calendar") {
+            Tab(value: WorkoutBuddyTab.history) {
                 HistoryView()
+                    .environment(\.tabReselection, tabReselections[.history, default: 0])
+                    .toolbar(.hidden, for: .tabBar)
             }
-            Tab("Progress", systemImage: "chart.line.uptrend.xyaxis") {
+            Tab(value: WorkoutBuddyTab.progress) {
                 ProgressTabView()
-                    .electricLimeTabBar()
+                    .environment(\.tabReselection, tabReselections[.progress, default: 0])
+                    .toolbar(.hidden, for: .tabBar)
             }
-            Tab("Settings", systemImage: "gearshape") {
+            Tab(value: WorkoutBuddyTab.settings) {
                 SettingsView()
+                    .environment(\.tabReselection, tabReselections[.settings, default: 0])
+                    .toolbar(.hidden, for: .tabBar)
             }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            WorkoutBuddyTabBar(selection: selectedTab, onSelect: selectTab)
         }
         .task { runLaunchCheck() }
         .onChange(of: scenePhase) { _, phase in
@@ -84,6 +95,14 @@ struct RootTabView: View {
             Text(pending.message)
         }
         .errorAlert($error, message: SessionMessages.failureMessage(for:))
+    }
+
+    private func selectTab(_ tab: WorkoutBuddyTab) {
+        if selectedTab == tab {
+            tabReselections[tab, default: 0] += 1
+        } else {
+            selectedTab = tab
+        }
     }
 
     // MARK: Recovery
@@ -180,11 +199,3 @@ private struct RootPreview: View {
 #Preview("Recovery alert (running)") { RootPreview(.firstSet, launchCheckRan: false) }
 
 #Preview("Summary waiting for Save") { RootPreview(.finished, launchCheckRan: false) }
-
-private extension View {
-    func electricLimeTabBar() -> some View {
-        toolbarBackground(ElectricLime.background, for: .tabBar)
-            .toolbarBackground(.visible, for: .tabBar)
-            .toolbarColorScheme(.dark, for: .tabBar)
-    }
-}

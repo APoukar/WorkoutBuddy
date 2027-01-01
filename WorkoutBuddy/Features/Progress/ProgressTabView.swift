@@ -7,18 +7,20 @@ private enum ProgressRoute: Hashable {
 
 struct ProgressTabView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.tabReselection) private var tabReselection
     // Include archived exercises. A rename or archive updates the list independently of history.
     @Query private var exercises: [Exercise]
     @Query private var sessions: [WorkoutSession]
     @State private var lastDates: [UUID: Date]?
     @State private var searchText = ""
+    @State private var path: [ProgressRoute] = []
 
     init() {
         _sessions = Query(HistoryLibrary.finishedDescriptor())
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             list(lastDates ?? [:])
                 .navigationTitle("Progress")
                 .navigationBarTitleDisplayMode(.inline)
@@ -39,6 +41,7 @@ struct ProgressTabView: View {
                     }
                 }
         }
+        .onChange(of: tabReselection) { path.removeAll() }
         .task(id: sessions.map(\.id)) {
             lastDates = ProgressRules.lastDates(of: RecordsLibrary(context: context).performances())
         }

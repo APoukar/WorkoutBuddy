@@ -115,13 +115,13 @@ struct ExerciseEditorView: View {
                 ToolbarItem(placement: .principal) { ElectricLime.PageTitle(title, compact: true) }
                 ToolbarItem(placement: .cancellationAction) {
                     Button { dismiss() } label: {
-                        ElectricLime.EditorActionIcon("xmark", background: ElectricLime.control, foreground: .white)
+                        ElectricLime.ToolbarIcon(symbol: "xmark", color: ElectricLime.secondaryText)
                     }
                     .accessibilityLabel("Cancel")
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(action: save) {
-                        ElectricLime.EditorActionIcon("checkmark", background: ElectricLime.accent, foreground: .black)
+                        ElectricLime.ToolbarIcon(symbol: "checkmark", color: ElectricLime.accent)
                     }
                     .accessibilityLabel("Save")
                     .disabled(nameError != nil)

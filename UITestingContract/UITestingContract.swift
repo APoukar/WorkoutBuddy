@@ -65,6 +65,7 @@ nonisolated enum UITestingContract {
     /// screen underneath stays in XCUITest's element tree. The others sit on leaf elements whose label is
     /// ambiguous or whose parts aren't reachable.
     nonisolated enum Identifier {
+        static let tabBar = "navigation.tabs"
         static let setScreen = "session.setScreen"
         static let restScreen = "session.restScreen"
         static let review = "session.review"

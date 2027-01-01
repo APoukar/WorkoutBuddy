@@ -87,7 +87,7 @@ nonisolated final class SettingsUITests: XCTestCase {
 
     @MainActor
     private func openSettings(in app: XCUIApplication) {
-        app.tabBars.buttons["Settings"].tapSettled()
+        app.tabButton("Settings").tapSettled()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: defaultTimeout))
     }
 

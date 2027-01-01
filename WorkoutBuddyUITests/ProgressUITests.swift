@@ -58,7 +58,7 @@ nonisolated final class ProgressUITests: XCTestCase {
     @MainActor
     func testArchivedBodyweightExerciseKeepsItsHistory() {
         let app = launch(scenario: UITestingContract.Scenario.progress)
-        app.tabBars.buttons[Progress.tab].tapSettled()
+        app.tabButton(Progress.tab).tapSettled()
         let archived = app.collectionViews.buttons[Progress.archived]
         XCTAssertTrue(archived.waitForExistence(timeout: defaultTimeout))
         XCTAssertTrue((archived.value as? String)?.hasPrefix("Archived") == true)
@@ -79,7 +79,7 @@ nonisolated final class ProgressUITests: XCTestCase {
         app.assertSummary(title: UITestingContract.Spoken.workoutComplete)
         app.summarySave.tapSettled()
         app.assertNoSessionLayer()
-        app.tabBars.buttons[Progress.tab].tapSettled()
+        app.tabButton(Progress.tab).tapSettled()
         let overhead = app.collectionViews.buttons[Progress.overhead]
         XCTAssertTrue(overhead.waitForExistence(timeout: defaultTimeout))
         let search = app.searchFields.firstMatch
@@ -113,14 +113,14 @@ nonisolated final class ProgressUITests: XCTestCase {
     @MainActor
     func testProgressEmptyState() {
         let app = launch()
-        app.tabBars.buttons[Progress.tab].tapSettled()
+        app.tabButton(Progress.tab).tapSettled()
         XCTAssertTrue(app.staticTexts["No progress yet"].waitForExistence(timeout: defaultTimeout))
     }
 
     @MainActor
     func testProgressSearchWithNoMatches() {
         let app = launch(scenario: UITestingContract.Scenario.progress)
-        app.tabBars.buttons[Progress.tab].tapSettled()
+        app.tabButton(Progress.tab).tapSettled()
         let archived = app.collectionViews.buttons[Progress.archived]
         XCTAssertTrue(archived.waitForExistence(timeout: defaultTimeout))
         XCTAssertTrue((archived.value as? String)?.contains("Last done") == true)

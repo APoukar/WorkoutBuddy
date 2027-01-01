@@ -81,7 +81,7 @@ struct WorkoutDetailView: View {
             ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1) }
             ToolbarItem(placement: .primaryAction) {
                 Button { editing = true } label: {
-                    WorkoutToolbarIcon(symbol: "pencil", color: ElectricLime.accent)
+                    ElectricLime.ToolbarIcon(symbol: "pencil", color: ElectricLime.accent)
                 }
                 .accessibilityLabel("Edit")
             }

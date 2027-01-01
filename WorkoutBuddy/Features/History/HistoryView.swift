@@ -10,6 +10,7 @@ struct HistoryView: View {
     @Query private var sessions: [WorkoutSession]
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.tabReselection) private var tabReselection
 
     @State private var path: [HistoryRoute] = []
     /// The current time as the calendar knows it: refreshed when the day changes (time change, coming back).
@@ -68,6 +69,7 @@ struct HistoryView: View {
                 }
             }
         }
+        .onChange(of: tabReselection) { path.removeAll() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             refreshToday()
         }

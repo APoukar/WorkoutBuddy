@@ -58,26 +58,15 @@ extension ElectricLime {
 }
 
 extension ElectricLime {
-    struct EditorActionIcon: View {
+    struct ToolbarIcon: View {
         @Environment(\.isEnabled) private var isEnabled
         let symbol: String
-        let background: Color
-        let foreground: Color
-
-        init(_ symbol: String, background: Color, foreground: Color) {
-            self.symbol = symbol
-            self.background = background
-            self.foreground = foreground
-        }
+        let color: Color
 
         var body: some View {
             Image(systemName: symbol)
                 .font(.body.weight(.semibold))
-                .foregroundStyle(isEnabled ? foreground : ElectricLime.secondaryText)
-                .frame(width: 32, height: 32)
-                .background(isEnabled ? background : ElectricLime.control, in: Circle())
-                .frame(minWidth: 44, minHeight: 44)
-                .contentShape(Rectangle())
+                .foregroundStyle(color.opacity(isEnabled ? 1 : 0.55))
         }
     }
 }

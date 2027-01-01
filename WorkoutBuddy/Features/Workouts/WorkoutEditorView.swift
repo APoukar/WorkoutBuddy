@@ -75,7 +75,7 @@ struct WorkoutEditorView: View {
                 ToolbarItem(placement: .principal) { ElectricLime.PageTitle(title, compact: true) }
                 ToolbarItem(placement: .cancellationAction) {
                     Button { cancel(hasChanges: hasChanges) } label: {
-                        WorkoutToolbarIcon(symbol: "xmark", color: ElectricLime.secondaryText)
+                        ElectricLime.ToolbarIcon(symbol: "xmark", color: ElectricLime.secondaryText)
                     }
                     .accessibilityLabel("Cancel")
                     .confirmationDialog("Discard Changes?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
@@ -85,7 +85,7 @@ struct WorkoutEditorView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button { save(hasChanges: hasChanges) } label: {
-                        WorkoutToolbarIcon(symbol: "checkmark", color: ElectricLime.accent)
+                        ElectricLime.ToolbarIcon(symbol: "checkmark", color: ElectricLime.accent)
                     }
                     .accessibilityLabel("Save")
                     .disabled(!WorkoutEditorRules.canSave(draft, nameError: nameError))

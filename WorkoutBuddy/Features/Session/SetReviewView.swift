@@ -43,6 +43,9 @@ struct SetReviewView: View {
                 onPrevious: onPrevious, onNext: onNext, onBack: onBack)
             .id(setID)
         }
+        .background(ElectricLime.background.ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
+        .environment(\.usesLimeControls, true)
     }
 }
 
@@ -117,6 +120,7 @@ private struct ReviewEditor: View {
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.large)
+                .tint(ElectricLime.destructive)
             }
         }
         // Only a done set saves as it's edited. The change handlers don't run on appear.
@@ -135,10 +139,15 @@ private struct ReviewEditor: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.extraLarge)
+                .tint(ElectricLime.accent)
+                .foregroundStyle(.black)
 
                 backButton.buttonStyle(.bordered).controlSize(.large)
+                    .tint(ElectricLime.secondaryText)
             } else {
                 backButton.buttonStyle(.borderedProminent).controlSize(.extraLarge)
+                    .tint(ElectricLime.accent)
+                    .foregroundStyle(.black)
             }
             // At accessibility sizes the words would split and the bar would fill the screen: chevrons only.
             let iconOnly = dynamicTypeSize.isAccessibilitySize
@@ -176,6 +185,7 @@ private struct ReviewEditor: View {
             }
             .buttonStyle(.bordered)
             .controlSize(.large)
+            .tint(ElectricLime.secondaryText)
         }
     }
 
@@ -190,10 +200,10 @@ private struct ReviewEditor: View {
         let done = status == .done
         return Label(status.displayName, systemImage: done ? "checkmark.circle.fill" : "forward.fill")
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(done ? Color.green : Color.secondary)
+            .foregroundStyle(done ? ElectricLime.accent : ElectricLime.secondaryText)
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
-            .background(.quaternary, in: Capsule())
+            .background(ElectricLime.card, in: Capsule())
     }
 }
 

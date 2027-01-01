@@ -3,9 +3,13 @@ import SwiftData
 import UIKit
 
 struct SettingsView: View {
+    private enum Route: Hashable { case exercises }
+
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.tabReselection) private var tabReselection
+    @State private var path: [Route] = []
     /// Where the notification permission comes from. Injectable so a preview can show the denied state.
     private let effects: any SessionEffects
     /// Starts as `.allowed` so the "Notifications are off" row doesn't flash before the first read.
@@ -42,12 +46,10 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Form {
                 Section {
-                    NavigationLink {
-                        ExerciseListView()
-                    } label: {
+                    NavigationLink(value: Route.exercises) {
                         settingsLabel("Exercises", icon: "dumbbell", tint: ElectricLime.accent)
                             .font(.headline)
                             .frame(minHeight: 44, alignment: .leading)
@@ -108,6 +110,7 @@ struct SettingsView: View {
             .toolbar {
                 ToolbarItem(placement: .principal) { ElectricLime.PageTitle("Settings") }
             }
+            .navigationDestination(for: Route.self) { _ in ExerciseListView() }
             .task { await refreshNotificationAuthorization() }
             .onChange(of: scenePhase) { _, phase in
                 // Back from the system Settings, where the user may have changed it.
@@ -115,6 +118,7 @@ struct SettingsView: View {
                 Task { await refreshNotificationAuthorization() }
             }
         }
+        .onChange(of: tabReselection) { path.removeAll() }
     }
 
     private func helpText(_ message: String) -> some View {

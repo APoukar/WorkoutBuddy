@@ -28,6 +28,7 @@ struct HistoryCalendarView: UIViewRepresentable {
         let view = UICalendarView()
         view.overrideUserInterfaceStyle = .dark
         view.backgroundColor = .clear
+        view.tintColor = UIColor(ElectricLime.accent)
         view.calendar = calendar
         view.timeZone = calendar.timeZone
         view.delegate = context.coordinator

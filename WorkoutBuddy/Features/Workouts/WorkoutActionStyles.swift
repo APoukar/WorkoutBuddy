@@ -24,15 +24,3 @@ struct WorkoutActionLabel: View {
         .contentShape(Rectangle())
     }
 }
-
-struct WorkoutToolbarIcon: View {
-    @Environment(\.isEnabled) private var isEnabled
-    let symbol: String
-    let color: Color
-
-    var body: some View {
-        Image(systemName: symbol)
-            .font(.body.weight(.semibold))
-            .foregroundStyle(isEnabled ? color : ElectricLime.secondaryText.opacity(0.55))
-    }
-}

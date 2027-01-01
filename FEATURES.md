@@ -52,6 +52,7 @@ A personal iPhone app for planning gym workouts, running them set by set with gu
 - **Pause:** freezes the overall timer and any rest countdown. A paused overlay offers **Resume** and **End workout**.
 - **End early:** asks for confirmation, then shows the summary (F5); when it's saved, the remaining sets are saved as *not performed*. If no set was completed, the app offers to **discard** the session instead (see F5: a workout with no completed set is never saved).
 - **Earlier sets:** on the set screen or the summary, swipe right (or tap Previous Set / Review Sets) to look back at finished sets. A done set's reps and kg can be corrected, a skipped set can be marked as done and a done set as skipped; the workout's position and timers don't change.
+  - Review uses the active set editor's large reps and kg controls. The status badge identifies Done or Skipped. Previous and Next move between earlier sets, and a dedicated button returns to the current set or summary. Pause is available when reviewing from the active set. Review from the summary shows the frozen elapsed time.
 - **Robustness:** timers are calculated from stored timestamps, not by counting ticks, so they stay correct in the background. Session progress is saved after every action. If the app is killed, the next launch offers **Resume** or **End** (which shows the summary, where **Save** stores it).
 
 ### F4 — Lock Screen & background
@@ -129,3 +130,5 @@ Apple Watch app · iPad · iCloud sync / import · HealthKit · interactive Live
 6. Progress charts + personal records (F7, F8)
 7. Export (F9)
 8. Raise the minimum to iOS 27 (not a feature; planned on its own): set the deployment target of every target to iOS 27.0, including the widget extension, remove the `if #available` checks for older iOS versions, and update §2 and `CLAUDE.md`. Decided 2026-11-12: the app is only for the owner's iPhone, which runs iOS 27; until then, tests run on iOS 27 only and `if #available` branches for older iOS stay minimal.
+9. Electric Lime styling for workout selection, the active session, the workout summary and exercise progress charts.
+10. Extend Electric Lime to History, Progress, Settings, workout and exercise editors, and set review. Add Recent workouts below the History calendar (F6).

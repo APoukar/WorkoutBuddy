@@ -8,7 +8,7 @@ nonisolated final class ExerciseLibraryUITests: XCTestCase {
     @MainActor
     func testCreateEditAndArchiveCustomExercise() throws {
         let app = launch()
-        app.tabBars.buttons["Settings"].tapSettled()
+        app.tabButton("Settings").tapSettled()
         app.buttons["Exercises"].tapSettled()
         let library = app.navigationBars["Exercises"]
         XCTAssertTrue(library.waitForExistence(timeout: defaultTimeout))
@@ -71,7 +71,7 @@ nonisolated final class ExerciseLibraryUITests: XCTestCase {
     @MainActor
     func testDuplicateExerciseNameDisablesSave() {
         let app = launch()
-        app.tabBars.buttons["Settings"].tapSettled()
+        app.tabButton("Settings").tapSettled()
         app.buttons["Exercises"].tapSettled()
         app.navigationBars["Exercises"].buttons["Add Exercise"].tapSettled()
 

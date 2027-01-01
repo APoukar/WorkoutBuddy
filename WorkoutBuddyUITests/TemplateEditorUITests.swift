@@ -140,9 +140,24 @@ nonisolated final class TemplateEditorUITests: XCTestCase {
     }
 
     @MainActor
+    func testReselectReturnsToWorkoutList() {
+        let app = launch(scenario: UITestingContract.Scenario.templates)
+        let workout = UITestingContract.Workout.longRests
+        app.buttons[workout].tapSettled()
+        let detail = app.navigationBars[workout]
+        XCTAssertTrue(detail.waitForExistence(timeout: defaultTimeout))
+        app.tabButton("History").tapSettled()
+        app.tabButton("Workouts").tapSettled()
+        XCTAssertTrue(detail.waitForExistence(timeout: defaultTimeout))
+        app.tabButton("Workouts").tapSettled()
+        XCTAssertTrue(detail.waitForNonExistence())
+        XCTAssertTrue(app.buttons[workout].waitForExistence(timeout: defaultTimeout))
+    }
+
+    @MainActor
     func testSettingsAreIsolatedPerLaunch() {
         var app = launch()
-        app.tabBars.buttons["Settings"].tapSettled()
+        app.tabButton("Settings").tapSettled()
         var reps = app.otherElements["Reps"]
         XCTAssertTrue(reps.waitForExistence(timeout: defaultTimeout))
         XCTAssertEqual(reps.value as? String, "10")
@@ -151,7 +166,7 @@ nonisolated final class TemplateEditorUITests: XCTestCase {
 
         app.terminate()
         app = launch()
-        app.tabBars.buttons["Settings"].tapSettled()
+        app.tabButton("Settings").tapSettled()
         reps = app.otherElements["Reps"]
         XCTAssertTrue(reps.waitForExistence(timeout: defaultTimeout))
         XCTAssertEqual(reps.value as? String, "10", "the settings suite must be cleared at launch")

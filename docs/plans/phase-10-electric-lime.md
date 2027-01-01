@@ -1,8 +1,8 @@
 # Phase 10 — Electric Lime throughout the app
 
-**Resume here.** Steps 1–6 are complete. See the evidence below and Git history for their implementation commits. The user waived architecture review for this plan. Independent code review applies to each implementation step.
+**Resume here.** Steps 1–7 are implemented and independently reviewed. The user approved the Step 7 commit, including the editor, calendar and tab bar follow-up. See the evidence below and Git history for the implementation commits. The user waived architecture review for this plan.
 
-**Next session** — check Git status, recent commits, this handoff and the relevant [FEATURES.md](../../FEATURES.md) sections. Continue with step 7, Set review and final consistency check. Wait for explicit approval before each commit. Never push without authorization.
+**Next session** — check Git status, recent commits and the Step 7 evidence below. Manual acceptance and the Workout Detail status-bar issue remain open. Never push without authorization.
 
 ## Design decisions
 
@@ -11,10 +11,11 @@ The user liked the shipped Phase 9 views. Extend their styling to the remaining 
 - **History** keeps Recent workouts below the calendar. The calendar-only alternative was declined. Keep the existing day and session navigation.
 - **Progress landing** keeps searchable muscle groups, last-done dates and archived labels. Remove the repeated green arrows. Use a single disclosure chevron. No miniature charts.
 - **Settings** follows the first board with grouped controls, sound and haptic switches. Keep help text and permission handling.
-- **Workout and exercise editors** use icon buttons for Edit (lime pencil), Cancel (grey circle with xmark) and Save (lime circle with black checkmark). Keep disabled, validation, discard and confirmation states. Apply to creation and editing.
+- **Workout and exercise editors** use one native toolbar background per action. Use a lime pencil for Edit, a silver xmark for Cancel and a lime checkmark for Save. The checkmark dims while Save is disabled. Apply the same treatment to creation and editing and preserve validation, discard and confirmation.
 - **Start Workout and Delete Exercise** were suggested for icon treatment. Proposed defaults are a centered lime play circle with a short Start Workout caption and a separated coral trash button for Delete Exercise. Keep the existing deletion safeguards. These two treatments are flexible. Preserve clear labels on repeated Delete Set actions.
 - **Workout action follow-up** keeps one native toolbar background behind the workout detail pencil and the workout editor Cancel and Save glyphs. Start Workout uses a larger lime play circle. Delete Workout uses a matching coral trash circle pinned to the bottom of the editor, with the same gray caption as Start Workout and keeps the deletion confirmation.
 - **Set review** gets a light styling pass only. Match the active editor, omit the extra oversized review title and avoid further design exploration.
+- **Bottom menu** uses a lime icon on the selected tab and a shared glass background across all four buttons. Keep the existing tab destinations and their navigation stacks.
 - Use the existing [ElectricLime](../../WorkoutBuddy/Shared/ElectricLime.swift) tokens and Avenir Next Condensed Heavy Italic for page titles. Use bold mixed-case section headings, slate groups, graphite backgrounds, secondary silver text, lime actions and coral destructive controls. Keep the spacing of the shipped screens. Colours, labels, dates, tab icons and sample values in generated images are illustrative. Existing app behavior and copy take priority.
 
 ## Visual references
@@ -48,7 +49,7 @@ The user liked the shipped Phase 9 views. Extend their styling to the remaining 
 
 6. [x] **Workout detail and template editing (F2–F3).** Style WorkoutDetailView, WorkoutEditorView and ExerciseSetsView. Align set numbers, summaries and rest times. Keep the pinned start control, blocked-start explanations, exercise reordering, add/remove, set editing, last-set protection, save/cancel and destructive confirmations. Verify long names, bodyweight, invalid input, discard, reorder, saved edits and launching a session with TemplateEditorUITests and affected SessionFlowUITests.
 
-7. [ ] **Set review and final consistency check (F3, F5).** Reuse the existing SetEditorContent and session controls in SetReviewView. Preserve previous/next, swipe, done/skipped changes, pause, return to current set or summary and recovery. Run ReviewSetsUITests and affected SessionEndUITests. Walk all four tabs, nested screens and sheets for unstyled backgrounds, controls, empty/error states and regressions to Phase 9. Record remaining manual checks and update FEATURES.md and this handoff.
+7. [x] **Set review and final consistency check (F3, F5).** Reuse the existing SetEditorContent and session controls in SetReviewView. Preserve previous/next, swipe, done/skipped changes, pause, return to current set or summary and recovery. Run ReviewSetsUITests and affected SessionEndUITests. Walk all four tabs, nested screens and sheets for unstyled backgrounds, controls, empty/error states and regressions to Phase 9. Record remaining manual checks and update FEATURES.md and this handoff.
 
 ## Step 1 evidence — 2027-01-01
 
@@ -64,7 +65,7 @@ The user liked the shipped Phase 9 views. Extend their styling to the remaining 
 
 ## Step 2 evidence — 2027-01-01
 
-- History uses the Electric Lime heading, graphite background and slate calendar card. The existing native calendar retains local dates, month bounds, navigation, today highlighting and day routing. History uses lime dots and a lime Today action. Native calendar controls keep their system tint.
+- History uses the Electric Lime heading, graphite background and slate calendar card. The existing native calendar retains local dates, month bounds, navigation, today highlighting and day routing. History uses lime dots and a lime Today action. The Step 7 follow-up applies the lime tint to the native calendar controls.
 - Recent workouts is a separate group below the calendar. It reads the same finished-session query, shows the latest three by descending start time, and routes directly by session ID. Dates are local and durations reuse the existing pause-adjusted session stats. F6 now documents the feature.
 - iPhone 17 / iOS 27.0 Debug test build and `/tmp/Phase10Step2.xcresult` passed 31/31 (25 History unit tests and six History UI tests). Screenshots from that pass are `/tmp/Phase10Step2Evidence/current-month.png` and `/tmp/Phase10Step2Evidence/history.png` (previous month, scrolled to Recent workouts).
 - Independent review found an ambiguous same-day routing assertion and a misplaced contract comment. The test now checks the exact start time before and after deletion and the comment is attached to the Delete action again. The affected UI test passed 1/1 on iPhone 17 / iOS 27.0 in dark appearance in `/tmp/Phase10Step2RecentRecheck.xcresult`. Independent review approved with no open findings. Manual VoiceOver and device acceptance remain with the user.
@@ -106,6 +107,18 @@ The user liked the shipped Phase 9 views. Extend their styling to the remaining 
 - The final correction restores one native toolbar circle per action and puts Delete Workout directly on graphite with the same gray caption as Start Workout. The intermediate `/tmp/WorkoutBuddyPhase10Step6NativeActions.xcresult` missed the exercise reorder gesture. The test now drags farther above the first row and holds briefly before releasing. The final Gray Caption run passed 1/1 in `/tmp/WorkoutBuddyPhase10Step6GrayCaption.xcresult`. Final screenshots are in `/tmp/WorkoutBuddyPhase10Step6Evidence/final-actions/`.
 
 - Delete Workout now shares Start Workout’s safe-area bottom bar on existing workouts. The new-workout editor has no delete bar. The iPhone 17 / iOS 27.0 test build and `/tmp/WorkoutBuddyPhase10Step6PinnedDelete.xcresult` passed 2/2, including creation, pinned placement, delete confirmation cancellation, saving a reordered workout, and session launch. The final editor screenshot is `/tmp/WorkoutBuddyPhase10Step6Evidence/pinned-delete/workout-editor.png`.
+
+## Step 7 evidence — 2027-01-01
+
+- Set review uses the active set editor's graphite background, workout header, large reps and kg controls, and pinned action bar. The exercise name and set position remain the heading. The existing status badge uses a symbol and text, with lime for Done. Review keeps its existing navigation and callbacks.
+- The source walk covered all four tabs, their nested views and sheets, and the active session, rest, pause and summary screens from Phase 9. The Workout Not Found fallback now uses the graphite background and dark content appearance. Native alerts and confirmation dialogs retain their system treatment.
+- The iPhone 17 / iOS 27.0 Debug test build and `/tmp/WorkoutBuddyPhase10Step7.xcresult` passed 26/26, including all Review Sets, Session End, History, Progress, Settings and Template Editor UI checks.
+- The light-appearance walk and strengthened review navigation test passed 7/7 in `/tmp/WorkoutBuddyPhase10Step7Audit.xcresult`. The updated test verifies Pause and Resume within review and the same set after resuming. Screenshots of the tabs, nested screens, editors and session flow are in `/tmp/WorkoutBuddyPhase10Step7Evidence/`.
+- Independent review found two captures taken during transitions. The settled Exercise Library and Add Exercise captures in `/tmp/WorkoutBuddyPhase10Step7Evidence/settled/` closed that finding on re-review. That navigation test passed in `/tmp/WorkoutBuddyPhase10Step7Settled.xcresult`. Its separate accessibility XXXL test initially dragged under the pinned actions and failed to scroll. A corrected drag above the action bar passed 1/1 in `/tmp/WorkoutBuddyPhase10Step7Largest.xcresult` and verified that both reps and weight can be reached and adjusted. The temporary capture harnesses were removed.
+- Workout Detail still shows low-contrast black status-bar glyphs against graphite in the settled light-appearance capture. This carries forward the Step 6 status-bar issue. Manual acceptance remains with the user, including device contrast across appearances, VoiceOver, notification settings handoff and permission changes, device workout effects, and rare missing-data and persistence-error states.
+- The user follow-up applied one native toolbar background and shared Cancel and Save glyphs to both editors. Save is lime when enabled and dimmed lime while disabled. UIKit calendar accents now use lime, including the month navigation and today highlight. The iPhone 17 / iOS 27.0 run passed 4/4 in `/tmp/WorkoutBuddyPhase10Accent.xcresult`. Calendar and editor captures are in `/tmp/WorkoutBuddyPhase10AccentEvidence/`.
+- The bottom menu uses a single glass background with a lime icon on the selected tab. It remains backed by the existing SwiftUI TabView. The four-tab captures and checks for History, Progress search, Settings and session save passed 5/5 in `/tmp/WorkoutBuddyPhase10TabRecheck.xcresult`. The screenshots are in `/tmp/WorkoutBuddyPhase10TabEvidence/`.
+- Independent review identified that the native bar popped the active tab to its root on a second tap. A comparison against the native bar confirmed it in `/tmp/WorkoutBuddyTabBaseline.xcresult`. The new bar sends reselection to the current tab's stack. Switching across tabs retains their stacks. The final targeted routing and new workout reselect checks passed 4/4 in `/tmp/WorkoutBuddyPhase10TabNavigation.xcresult`. The temporary screenshot harness was removed.
 
 ## Acceptance and verification
 

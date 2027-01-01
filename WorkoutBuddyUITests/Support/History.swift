@@ -9,7 +9,7 @@ extension XCUIApplication {
     private typealias History = UITestingContract.History
 
     func openHistoryTab() {
-        tabBars.buttons[History.tabLabel].tapSettled()
+        tabButton(History.tabLabel).tapSettled()
         XCTAssertTrue(navigationBars[History.tabLabel].waitForExistence(timeout: defaultTimeout), "no History screen")
     }
 
