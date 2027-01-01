@@ -29,19 +29,36 @@ struct ExerciseListView: View {
         let sections = ExerciseGrouping.grouped(exercises, matching: searchText)
         List {
             ForEach(sections) { section in
-                Section(section.group.displayName) {
+                Section {
                     ForEach(section.exercises) { exercise in
                         Button { editor = .edit(exercise) } label: {
-                            Text(exercise.name).foregroundStyle(Color.primary)
+                            HStack {
+                                Text(exercise.name)
+                                    .font(.headline)
+                                    .foregroundStyle(Color.primary)
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(ElectricLime.secondaryText)
+                                    .accessibilityHidden(true)
+                            }
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                         }
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                             Button("Delete") { requestDeletion(of: exercise) }
                                 .tint(.red)
                         }
                     }
+                } header: {
+                    ElectricLime.SectionHeading(section.group.displayName)
                 }
+                .listRowBackground(ElectricLime.card)
             }
         }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(ElectricLime.background.ignoresSafeArea())
         .overlay {
             if exercises.isEmpty {
                 ContentUnavailableView("No Exercises", systemImage: "dumbbell", description: Text("Tap + to add one."))
@@ -51,10 +68,17 @@ struct ExerciseListView: View {
         }
         .navigationTitle("Exercises")
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $searchText)
+        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: "Search exercises")
+        .environment(\.colorScheme, .dark)
+        .toolbarColorScheme(.dark, for: .navigationBar, .tabBar)
+        .toolbarBackground(ElectricLime.background, for: .navigationBar, .tabBar)
+        .toolbarBackground(.visible, for: .navigationBar, .tabBar)
         .toolbar {
+            ToolbarItem(placement: .principal) { ElectricLime.PageTitle("Exercises") }
             ToolbarItem(placement: .primaryAction) {
                 Button { editor = .add } label: { Image(systemName: "plus") }
+                    .tint(ElectricLime.accent)
                     .accessibilityLabel("Add Exercise")
             }
         }

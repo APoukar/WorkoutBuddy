@@ -41,6 +41,8 @@ struct ExerciseEditorView: View {
             reps: repsOn ? reps : nil, kg: kgOn ? kg : nil, restSeconds: restOn ? restSeconds : nil)
     }
 
+    private var title: String { exercise == nil ? "New Exercise" : "Edit Exercise" }
+
     private var library: ExerciseLibrary { ExerciseLibrary(context: context) }
 
     var body: some View {
@@ -57,38 +59,72 @@ struct ExerciseEditorView: View {
                     if let shownError {
                         Text(ExerciseMessages.message(for: shownError))
                             .font(.footnote)
-                            .foregroundStyle(.red)
+                            .foregroundStyle(ElectricLime.destructive)
                     }
                     Picker("Muscle Group", selection: $muscleGroup) {
                         ForEach(MuscleGroup.allCases, id: \.self) { Text($0.displayName).tag($0) }
                     }
                 }
+                .listRowBackground(ElectricLime.card)
+
                 Section {
                     Toggle("Custom Reps", isOn: $repsOn.animation())
+                        .tint(ElectricLime.accent)
                     if repsOn { RepsStepper(reps: $reps) }
                     Toggle("Custom Weight", isOn: $kgOn.animation())
+                        .tint(ElectricLime.accent)
                     if kgOn { WeightField(kg: $kg) }
                     Toggle("Custom Rest", isOn: $restOn.animation())
+                        .tint(ElectricLime.accent)
                     if restOn { RestStepper(seconds: $restSeconds) }
                 } header: {
-                    Text("Defaults for new sets")
+                    ElectricLime.SectionHeading("Defaults for new sets")
                 } footer: {
                     Text("Used for this exercise\u{2019}s first set when you add it to a workout. Values that are off come from the last workout you saved with this exercise, then from Settings.")
+                        .foregroundStyle(ElectricLime.secondaryText)
                 }
+                .listRowBackground(ElectricLime.card)
+
                 if let exercise {
                     Section {
-                        Button("Delete Exercise", role: .destructive) { requestDeletion(of: exercise) }
+                        Button(role: .destructive) {
+                            requestDeletion(of: exercise)
+                        } label: {
+                            Image(systemName: "trash")
+                                .font(.title3.weight(.semibold))
+                                .foregroundStyle(ElectricLime.destructive)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .accessibilityLabel("Delete Exercise")
                     }
+                    .listRowBackground(ElectricLime.card)
                 }
             }
-            .navigationTitle(exercise == nil ? "New Exercise" : "Edit Exercise")
+            .listSectionSpacing(16)
+            .scrollContentBackground(.hidden)
+            .background(ElectricLime.background.ignoresSafeArea())
+            .environment(\.colorScheme, .dark)
+            .environment(\.usesLimeControls, true)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbarBackground(ElectricLime.background, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) { ElectricLime.PageTitle(title, compact: true) }
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button { dismiss() } label: {
+                        ElectricLime.EditorActionIcon("xmark", background: ElectricLime.control, foreground: .white)
+                    }
+                    .accessibilityLabel("Cancel")
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save", action: save).disabled(nameError != nil)
+                    Button(action: save) {
+                        ElectricLime.EditorActionIcon("checkmark", background: ElectricLime.accent, foreground: .black)
+                    }
+                    .accessibilityLabel("Save")
+                    .disabled(nameError != nil)
                 }
             }
             .onChange(of: name) { hasEdited = true }
