@@ -5,6 +5,7 @@ import UIKit
 struct SettingsView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Where the notification permission comes from. Injectable so a preview can show the denied state.
     private let effects: any SessionEffects
     /// Starts as `.allowed` so the "Notifications are off" row doesn't flash before the first read.
@@ -43,40 +44,70 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Library") {
-                    NavigationLink("Exercises") { ExerciseListView() }
+                Section {
+                    NavigationLink {
+                        ExerciseListView()
+                    } label: {
+                        settingsLabel("Exercises", icon: "dumbbell", tint: ElectricLime.accent)
+                            .font(.headline)
+                            .frame(minHeight: 44, alignment: .leading)
+                    }
+                } header: {
+                    ElectricLime.SectionHeading("Library")
                 }
+                .listRowBackground(ElectricLime.card)
+
                 Section {
                     RepsStepper(reps: repsBinding)
                     WeightField(kg: kgBinding)
                     RestStepper(seconds: restBinding)
                 } header: {
-                    Text("Defaults for new sets")
+                    ElectricLime.SectionHeading("Defaults for new sets")
                 } footer: {
-                    Text("Used for a new exercise\u{2019}s first set when the exercise has no defaults of its own and isn\u{2019}t in any saved workout.")
+                    helpText("Used for a new exercise\u{2019}s first set when the exercise has no defaults of its own and isn\u{2019}t in any saved workout.")
                 }
+                .listRowBackground(ElectricLime.card)
+
                 Section {
                     Picker("Weight Step", selection: weightStepBinding) {
                         ForEach(WeightStep.allCases) { step in
                             Text(step.displayName).tag(step)
                         }
                     }
+                    .frame(minHeight: 44)
                 } footer: {
-                    Text("How much the + and \u{2212} buttons change the weight.")
+                    helpText("How much the + and \u{2212} buttons change the weight.")
                 }
+                .listRowBackground(ElectricLime.card)
+
                 Section {
                     Toggle("Sound", isOn: $soundEnabled)
+                        .tint(ElectricLime.accent)
                     Toggle("Haptics", isOn: $hapticsEnabled)
+                        .tint(ElectricLime.accent)
                     if SettingsRules.showsNotificationsOffRow(for: notificationAuthorization) {
                         notificationsOffRow
                     }
                 } header: {
-                    Text(SettingsMessages.restEndAlertTitle)
+                    ElectricLime.SectionHeading(SettingsMessages.restEndAlertTitle)
                 } footer: {
-                    Text(SettingsMessages.restEndAlertFooter)
+                    helpText(SettingsMessages.restEndAlertFooter)
                 }
+                .listRowBackground(ElectricLime.card)
             }
+            .listSectionSpacing(16)
+            .scrollContentBackground(.hidden)
+            .background(ElectricLime.background.ignoresSafeArea())
+            .environment(\.colorScheme, .dark)
+            .environment(\.usesLimeControls, true)
+            .toolbarColorScheme(.dark, for: .navigationBar, .tabBar)
+            .toolbarBackground(ElectricLime.background, for: .navigationBar, .tabBar)
+            .toolbarBackground(.visible, for: .navigationBar, .tabBar)
             .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) { ElectricLime.PageTitle("Settings") }
+            }
             .task { await refreshNotificationAuthorization() }
             .onChange(of: scenePhase) { _, phase in
                 // Back from the system Settings, where the user may have changed it.
@@ -86,19 +117,44 @@ struct SettingsView: View {
         }
     }
 
+    private func helpText(_ message: String) -> some View {
+        Text(message).foregroundStyle(ElectricLime.secondaryText)
+    }
+
     private var notificationsOffRow: some View {
-        LabeledContent {
-            Button(SettingsMessages.openSettingsButton) {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
+            settingsLabel(SettingsMessages.notificationsOffTitle, icon: "bell.slash", tint: ElectricLime.destructive)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button {
                 if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
                     openURL(url)
                 }
+            } label: {
+                Text(SettingsMessages.openSettingsButton)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(ElectricLime.accent)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.borderless)
             .accessibilityHint(SettingsMessages.openSettingsHint)
-        } label: {
+        }
+    }
+
+    @ViewBuilder
+    private func settingsLabel(_ title: String, icon: String, tint: Color) -> some View {
+        if typeSize.isAccessibilitySize {
+            Text(title)
+        } else {
             Label {
-                Text(SettingsMessages.notificationsOffTitle)
+                Text(title)
             } icon: {
-                Image(systemName: "bell.slash").accessibilityHidden(true)
+                Image(systemName: icon)
+                    .foregroundStyle(tint)
+                    .accessibilityHidden(true)
             }
         }
     }
@@ -108,21 +164,12 @@ struct SettingsView: View {
     }
 }
 
-/// Reports the permission as denied, so a preview can show the "Notifications are off" row.
-private struct DeniedNotificationEffects: SessionEffects {
-    func sessionChanged(_ state: SessionEffectsState) {}
-    func appBecameActive(_ state: SessionEffectsState) {}
-    func requestNotificationPermissionIfNeeded() {}
-    func notificationAuthorization() async -> NotificationAuthorization { .denied }
-    func restEndAlertIsCovered(restEndsAt: Date) -> Bool { false }
-}
-
 #Preview {
     SettingsView()
         .modelContainer(ExercisePreviewData.container())
 }
 
 #Preview("Notifications denied") {
-    SettingsView(effects: DeniedNotificationEffects())
+    SettingsView(effects: NoSessionEffects(authorization: .denied))
         .modelContainer(ExercisePreviewData.container())
 }

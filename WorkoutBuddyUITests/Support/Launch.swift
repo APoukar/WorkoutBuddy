@@ -7,7 +7,8 @@ import XCTest
 func launch(
     scenario: String = UITestingContract.Scenario.empty,
     store: String = UITestingContract.Store.memory,
-    keepData: Bool = false
+    keepData: Bool = false,
+    notificationsDenied: Bool = false
 ) -> XCUIApplication {
     let app = XCUIApplication()
     var arguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
@@ -15,6 +16,7 @@ func launch(
     arguments += [UITestingContract.Argument.scenario, scenario]
     arguments += [UITestingContract.Argument.store, store]
     if keepData { arguments += [UITestingContract.Argument.keepData, UITestingContract.Argument.yes] }
+    if notificationsDenied { arguments += [UITestingContract.Argument.notificationsDenied, UITestingContract.Argument.yes] }
     app.launchArguments = arguments
     app.launch()
     return app
@@ -48,10 +50,15 @@ extension XCUIApplication {
 }
 
 extension XCUIElement {
-    /// Taps the + half of a `RepsStepper` row. The row is one combined accessibility element (adjustable, with
+    /// Taps the + half of an adjustable reps or rest row. The row is one combined accessibility element (adjustable, with
     /// no reachable buttons), so the tap is a coordinate tap on the system stepper inside it.
-    func incrementRepsStepper() {
+    func incrementCompactStepper() {
         steppers.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.5)).tap()
+    }
+
+    /// Reps and Rest keep one adjustable accessibility element over the two Lime buttons.
+    func incrementLimeStepper() {
+        coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
     }
 }
 

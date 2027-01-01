@@ -17,6 +17,8 @@ nonisolated enum UITestingContract {
         static let store = "-uiTestingStore"
         /// `YES` keeps the disk store and the settings suite from the previous launch.
         static let keepData = "-uiTestingKeepData"
+        /// `YES` simulates denied notification permission without touching the system prompt.
+        static let notificationsDenied = "-uiTestingNotificationsDenied"
         /// The value that switches a flag on.
         static let yes = "YES"
     }

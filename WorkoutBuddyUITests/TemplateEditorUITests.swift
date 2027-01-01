@@ -42,7 +42,7 @@ nonisolated final class TemplateEditorUITests: XCTestCase {
         let reps = app.otherElements["Reps"]
         XCTAssertTrue(reps.waitForExistence(timeout: defaultTimeout))
         XCTAssertEqual(reps.value as? String, "10")
-        reps.incrementRepsStepper()
+        reps.incrementCompactStepper()
         XCTAssertTrue(reps.waitUntil("value == '11'"), "reps value: \(String(describing: reps.value))")
 
         app.goBack(from: "Bench Press")
@@ -81,7 +81,7 @@ nonisolated final class TemplateEditorUITests: XCTestCase {
         var reps = app.otherElements["Reps"]
         XCTAssertTrue(reps.waitForExistence(timeout: defaultTimeout))
         XCTAssertEqual(reps.value as? String, "10")
-        reps.incrementRepsStepper()
+        reps.incrementLimeStepper()
         XCTAssertTrue(reps.waitUntil("value == '11'"), "reps value: \(String(describing: reps.value))")
 
         app.terminate()

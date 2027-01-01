@@ -33,6 +33,13 @@ struct UITestingLaunchTests {
         #expect(scenario?.scenario == .empty)
     }
 
+    @Test func notificationDenialIsOptInForUITests() {
+        let arguments = [Argument.uiTesting, "YES", Argument.notificationsDenied]
+        #expect(UITestingLaunch.parse(arguments + ["YES"])?.notificationsDenied == true)
+        #expect(UITestingLaunch.parse(arguments + ["NO"])?.notificationsDenied == false)
+        #expect(UITestingLaunch.parse(arguments)?.notificationsDenied == false)
+    }
+
     @Test func missingOrOtherKeepDataValueIsOff() {
         #expect(UITestingLaunch.parse([Argument.uiTesting, "YES", Argument.keepData])?.keepData == false)
         #expect(UITestingLaunch.parse([Argument.uiTesting, "YES", Argument.keepData, "NO"])?.keepData == false)

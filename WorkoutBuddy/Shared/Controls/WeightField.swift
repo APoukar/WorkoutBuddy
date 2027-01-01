@@ -11,6 +11,7 @@ struct WeightField: View {
     @AppStorage(AppSettings.Key.weightStep) private var stepRaw = AppSettings.Default.weightStep.rawValue
     @State private var text = ""
     @State private var isFocused = false
+    @Environment(\.usesLimeControls) private var lime
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var step: WeightStep { WeightStep(rawValue: stepRaw) ?? .default }
@@ -31,19 +32,28 @@ struct WeightField: View {
                     isFocused: $isFocused,
                     accessibilityLabel: "\(label) in kilograms",
                     alignment: dynamicTypeSize.isAccessibilitySize ? .left : .right,
-                    keyboardType: .decimalPad
+                    keyboardType: .decimalPad,
+                    fontConfiguration: lime
+                        ? .init(pointSize: 17, weight: .semibold, monospacedDigits: true) : .body
                 )
                 // 44 pt tall, and takes the free width so the whole value area focuses it.
                 .frame(minWidth: 60, maxWidth: .infinity)
                 Text("kg")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(lime ? ElectricLime.secondaryText : Color.secondary)
                     .fixedSize()
                     .layoutPriority(1)
                     .accessibilityHidden(true)
-                Stepper(label, value: snappedKg, in: AppSettings.kgRange, step: step.kg)
-                    .labelsHidden()
-                    .accessibilityLabel(label)
-                    .accessibilityValue(Formatters.spokenKilograms(kg))
+                if lime {
+                    CompactStepperButtons(
+                        value: snappedKg, range: AppSettings.kgRange, step: step.kg, label: label,
+                        spokenValue: Formatters.spokenKilograms(kg)
+                    )
+                } else {
+                    Stepper(label, value: snappedKg, in: AppSettings.kgRange, step: step.kg)
+                        .labelsHidden()
+                        .accessibilityLabel(label)
+                        .accessibilityValue(Formatters.spokenKilograms(kg))
+                }
             }
         }
         .numericTextEditing(

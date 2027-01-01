@@ -1,12 +1,22 @@
 import SwiftUI
 
 struct RepsStepper: View {
+    @Environment(\.usesLimeControls) private var lime
     @Binding var reps: Int
     var label = "Reps"
 
     var body: some View {
-        Stepper(value: $reps, in: AppSettings.repsRange) {
-            LabeledContent(label, value: reps.formatted())
+        Group {
+            if lime {
+                HStack {
+                    CompactStepperLabel(title: label, value: reps.formatted())
+                    CompactStepperButtons(value: $reps, range: AppSettings.repsRange, step: 1, label: label)
+                }
+            } else {
+                Stepper(value: $reps, in: AppSettings.repsRange) {
+                    LabeledContent(label, value: reps.formatted())
+                }
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
