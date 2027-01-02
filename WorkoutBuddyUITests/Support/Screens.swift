@@ -135,7 +135,7 @@ extension XCUIApplication {
 
 extension XCUIApplication {
     func tabButton(_ title: String) -> XCUIElement {
-        descendants(matching: .any)[UITestingContract.Identifier.tabBar].buttons
+        tabBars.buttons
             .matching(NSPredicate(format: "label == %@", title)).firstMatch
     }
 }

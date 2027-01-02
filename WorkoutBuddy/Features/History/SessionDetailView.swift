@@ -78,9 +78,13 @@ struct SessionDetailView: View {
                             .foregroundStyle(ElectricLime.destructive)
                     }
                 }
+                // Keep the date clear of the grouped row’s rounded bottom corners.
+                .padding(.bottom, 16)
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
             }
+
+            .listSectionSpacing(0)
 
             Section {
                 statistics(content)

@@ -21,23 +21,23 @@ nonisolated final class SettingsUITests: XCTestCase {
         let weight = app.textFields["Weight in kilograms"]
         weight.tapSettled()
         app.dismissKeyboardIntroductionIfPresent()
-        weight.typeText("37.5")
+        weight.typeText("137.5")
         let done = app.toolbars.buttons["Done"]
         XCTAssertTrue(done.waitForExistence(timeout: defaultTimeout))
         done.tap()
         XCTAssertTrue(done.waitForNonExistence(), "The keyboard did not close")
-        XCTAssertTrue(weight.waitUntil("value == '37.5'"))
+        XCTAssertTrue(weight.waitUntil("value == '137.5'"))
 
         app.buttons["Weight Step, 2.5 kg"].tapSettled()
         app.buttons["1 kg"].tapSettled()
         XCTAssertTrue(app.buttons["Weight Step, 1 kg"].waitForExistence(timeout: defaultTimeout))
         app.buttons["Decrease Weight"].tapSettled()
-        XCTAssertTrue(weight.waitUntil("value == '36.5'"))
+        XCTAssertTrue(weight.waitUntil("value == '136.5'"))
         app.buttons["Increase Weight"].tapSettled()
-        XCTAssertTrue(weight.waitUntil("value == '37.5'"))
+        XCTAssertTrue(weight.waitUntil("value == '137.5'"))
         app.buttons["Increase Weight"].tapSettled()
-        XCTAssertTrue(weight.waitUntil("value == '38.5'"))
-        XCTAssertEqual(app.buttons["Increase Weight"].value as? String, "38.5 kilograms")
+        XCTAssertTrue(weight.waitUntil("value == '138.5'"))
+        XCTAssertEqual(app.buttons["Increase Weight"].value as? String, "138.5 kilograms")
 
         app.collectionViews.firstMatch.swipeUp()
         for name in ["Sound", "Haptics"] {
@@ -58,7 +58,7 @@ nonisolated final class SettingsUITests: XCTestCase {
         openSettings(in: relaunched)
         XCTAssertEqual(relaunched.otherElements["Reps"].value as? String, "11")
         XCTAssertEqual(relaunched.otherElements["Rest"].value as? String, "1 minute, 45 seconds")
-        XCTAssertEqual(relaunched.textFields["Weight in kilograms"].value as? String, "38.5")
+        XCTAssertEqual(relaunched.textFields["Weight in kilograms"].value as? String, "138.5")
         XCTAssertTrue(relaunched.buttons["Weight Step, 1 kg"].exists)
         for name in ["Sound", "Haptics"] {
             let toggle = relaunched.switches[name]

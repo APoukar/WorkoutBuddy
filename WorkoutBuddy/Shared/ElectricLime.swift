@@ -4,6 +4,14 @@ extension EnvironmentValues {
     @Entry var usesLimeControls = false
 }
 
+extension View {
+    /// Match the Workouts header while keeping pushed screens at their native height.
+    func tabHeadingSpacing(atRoot: Bool) -> some View {
+        padding(.top, atRoot ? 6 : 0)
+            .background(ElectricLime.background.ignoresSafeArea())
+    }
+}
+
 enum ElectricLime {
     static let background = Color(red: 29/255, green: 31/255, blue: 36/255)
     static let card = Color(red: 48/255, green: 50/255, blue: 57/255)
@@ -18,6 +26,20 @@ enum ElectricLime {
 }
 
 extension ElectricLime {
+    struct TabHeading: ToolbarContent {
+        let title: String
+
+        var body: some ToolbarContent {
+            ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1) }
+            if #available(iOS 26, *) {
+                ToolbarItem(placement: .topBarLeading) { PageTitle(title).fixedSize() }
+                    .sharedBackgroundVisibility(.hidden)
+            } else {
+                ToolbarItem(placement: .topBarLeading) { PageTitle(title) }
+            }
+        }
+    }
+
     struct PageTitle: View {
         let title: String
         let wraps: Bool

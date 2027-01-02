@@ -8,7 +8,6 @@ struct SettingsView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.tabReselection) private var tabReselection
     @State private var path: [Route] = []
     /// Where the notification permission comes from. Injectable so a preview can show the denied state.
     private let effects: any SessionEffects
@@ -102,13 +101,13 @@ struct SettingsView: View {
             .background(ElectricLime.background.ignoresSafeArea())
             .environment(\.colorScheme, .dark)
             .environment(\.usesLimeControls, true)
-            .toolbarColorScheme(.dark, for: .navigationBar, .tabBar)
-            .toolbarBackground(ElectricLime.background, for: .navigationBar, .tabBar)
-            .toolbarBackground(.visible, for: .navigationBar, .tabBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbarBackground(ElectricLime.background, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .principal) { ElectricLime.PageTitle("Settings") }
+                ElectricLime.TabHeading(title: "Settings")
             }
             .navigationDestination(for: Route.self) { _ in ExerciseListView() }
             .task { await refreshNotificationAuthorization() }
@@ -118,7 +117,7 @@ struct SettingsView: View {
                 Task { await refreshNotificationAuthorization() }
             }
         }
-        .onChange(of: tabReselection) { path.removeAll() }
+        .tabHeadingSpacing(atRoot: path.isEmpty)
     }
 
     private func helpText(_ message: String) -> some View {

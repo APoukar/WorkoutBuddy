@@ -31,7 +31,7 @@ struct ExerciseProgressView: View {
         }
         .background(ElectricLime.background.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
-        .toolbarColorScheme(.dark, for: .navigationBar, .tabBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbarBackground(ElectricLime.background, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .navigationTitle(exercises.first?.name ?? "")

@@ -7,7 +7,6 @@ private enum ProgressRoute: Hashable {
 
 struct ProgressTabView: View {
     @Environment(\.modelContext) private var context
-    @Environment(\.tabReselection) private var tabReselection
     // Include archived exercises. A rename or archive updates the list independently of history.
     @Query private var exercises: [Exercise]
     @Query private var sessions: [WorkoutSession]
@@ -25,14 +24,12 @@ struct ProgressTabView: View {
                 .navigationTitle("Progress")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .principal) {
-                        ElectricLime.PageTitle("Progress")
-                    }
+                    ElectricLime.TabHeading(title: "Progress")
                 }
                 .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always),
                             prompt: "Search exercises")
                 .environment(\.colorScheme, .dark)
-                .toolbarColorScheme(.dark, for: .navigationBar, .tabBar)
+                .toolbarColorScheme(.dark, for: .navigationBar)
                 .toolbarBackground(ElectricLime.background, for: .navigationBar)
                 .toolbarBackground(.visible, for: .navigationBar)
                 .navigationDestination(for: ProgressRoute.self) { route in
@@ -41,7 +38,7 @@ struct ProgressTabView: View {
                     }
                 }
         }
-        .onChange(of: tabReselection) { path.removeAll() }
+        .tabHeadingSpacing(atRoot: path.isEmpty)
         .task(id: sessions.map(\.id)) {
             lastDates = ProgressRules.lastDates(of: RecordsLibrary(context: context).performances())
         }
