@@ -71,9 +71,9 @@ struct ExerciseListView: View {
         .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Search exercises")
         .environment(\.colorScheme, .dark)
-        .toolbarColorScheme(.dark, for: .navigationBar, .tabBar)
-        .toolbarBackground(ElectricLime.background, for: .navigationBar, .tabBar)
-        .toolbarBackground(.visible, for: .navigationBar, .tabBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+        .toolbarBackground(ElectricLime.background, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .principal) { ElectricLime.PageTitle("Exercises") }
             ToolbarItem(placement: .primaryAction) {

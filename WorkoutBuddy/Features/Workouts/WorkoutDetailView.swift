@@ -72,9 +72,6 @@ struct WorkoutDetailView: View {
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbarBackground(ElectricLime.background, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
-        .toolbarColorScheme(.dark, for: .tabBar)
-        .toolbarBackground(ElectricLime.background, for: .tabBar)
-        .toolbarBackground(.visible, for: .tabBar)
         .navigationTitle(workout.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

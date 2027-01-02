@@ -21,34 +21,21 @@ struct WeightField: View {
     }
 
     var body: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-            : AnyLayout(HStackLayout())
-        layout {
-            Text(label).accessibilityHidden(true)
-            HStack {
-                DecimalTextField(
-                    text: $text,
-                    isFocused: $isFocused,
-                    accessibilityLabel: "\(label) in kilograms",
-                    alignment: dynamicTypeSize.isAccessibilitySize ? .left : .right,
-                    keyboardType: .decimalPad,
-                    fontConfiguration: lime
-                        ? .init(pointSize: 17, weight: .semibold, monospacedDigits: true) : .body
-                )
-                // 44 pt tall, and takes the free width so the whole value area focuses it.
-                .frame(minWidth: 60, maxWidth: .infinity)
-                Text("kg")
-                    .foregroundStyle(lime ? ElectricLime.secondaryText : Color.secondary)
-                    .fixedSize()
-                    .layoutPriority(1)
-                    .accessibilityHidden(true)
-                if lime {
-                    CompactStepperButtons(
-                        value: snappedKg, range: AppSettings.kgRange, step: step.kg, label: label,
-                        spokenValue: Formatters.spokenKilograms(kg)
-                    )
-                } else {
+        Group {
+            if lime {
+                CompactStepperButtons(
+                    value: snappedKg, range: AppSettings.kgRange, step: step.kg, label: label,
+                    spokenValue: Formatters.spokenKilograms(kg)
+                ) {
+                    weightValue
+                }
+            } else {
+                let layout = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                    : AnyLayout(HStackLayout())
+                layout {
+                    Text(label).accessibilityHidden(true)
+                    weightValue
                     Stepper(label, value: snappedKg, in: AppSettings.kgRange, step: step.kg)
                         .labelsHidden()
                         .accessibilityLabel(label)
@@ -64,6 +51,25 @@ struct WeightField: View {
             format: { Formatters.kg($0) },
             normalize: AppSettings.snapKg
         )
+    }
+    private var weightValue: some View {
+        HStack(spacing: lime ? 2 : 8) {
+            DecimalTextField(
+                text: $text,
+                isFocused: $isFocused,
+                accessibilityLabel: "\(label) in kilograms",
+                alignment: lime ? .center : (dynamicTypeSize.isAccessibilitySize ? .left : .right),
+                minWidth: lime ? 44 : 60,
+                keyboardType: .decimalPad,
+                fontConfiguration: lime
+                    ? .init(pointSize: 17, weight: .semibold, monospacedDigits: true, maximumPointSize: 32) : .body
+            )
+            .fixedSize(horizontal: lime && !isFocused, vertical: false)
+            Text("kg")
+                .foregroundStyle(lime ? ElectricLime.secondaryText : Color.secondary)
+                .fixedSize()
+                .accessibilityHidden(true)
+        }
     }
 }
 

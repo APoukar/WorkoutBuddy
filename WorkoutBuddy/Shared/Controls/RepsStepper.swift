@@ -8,9 +8,12 @@ struct RepsStepper: View {
     var body: some View {
         Group {
             if lime {
-                HStack {
-                    CompactStepperLabel(title: label, value: reps.formatted())
-                    CompactStepperButtons(value: $reps, range: AppSettings.repsRange, step: 1, label: label)
+                CompactStepperButtons(value: $reps, range: AppSettings.repsRange, step: 1, label: label) {
+                    Text(reps.formatted())
+                        .font(.body.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(ElectricLime.secondaryText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                 }
             } else {
                 Stepper(value: $reps, in: AppSettings.repsRange) {

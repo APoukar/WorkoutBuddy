@@ -10,7 +10,6 @@ struct HistoryView: View {
     @Query private var sessions: [WorkoutSession]
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.tabReselection) private var tabReselection
 
     @State private var path: [HistoryRoute] = []
     /// The current time as the calendar knows it: refreshed when the day changes (time change, coming back).
@@ -50,9 +49,7 @@ struct HistoryView: View {
             .navigationTitle(HistoryMessages.tabTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .principal) {
-                    ElectricLime.PageTitle(HistoryMessages.tabTitle)
-                }
+                ElectricLime.TabHeading(title: HistoryMessages.tabTitle)
                 ToolbarItem(placement: .primaryAction) {
                     Button(HistoryMessages.todayButton) { todayTrigger += 1 }
                         .tint(ElectricLime.accent)
@@ -69,7 +66,7 @@ struct HistoryView: View {
                 }
             }
         }
-        .onChange(of: tabReselection) { path.removeAll() }
+        .tabHeadingSpacing(atRoot: path.isEmpty)
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             refreshToday()
         }
@@ -172,8 +169,8 @@ extension View {
     func historyChrome() -> some View {
         background(ElectricLime.background.ignoresSafeArea())
             .environment(\.colorScheme, .dark)
-            .toolbarColorScheme(.dark, for: .navigationBar, .tabBar)
-            .toolbarBackground(ElectricLime.background, for: .navigationBar, .tabBar)
-            .toolbarBackground(.visible, for: .navigationBar, .tabBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbarBackground(ElectricLime.background, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
     }
 }

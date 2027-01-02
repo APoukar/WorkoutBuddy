@@ -6,6 +6,7 @@ struct WorkoutBuddyApp: App {
     private let container: ModelContainer
 
     init() {
+        UITabBar.appearance().tintColor = UIColor(ElectricLime.accent)
         do {
             if let launch = UITestingLaunch.current {
                 // UI tests never touch the real store either.

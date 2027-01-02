@@ -5,7 +5,6 @@ import SwiftUI
 struct WorkoutListView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.tabReselection) private var tabReselection
     @Query(filter: #Predicate<Workout> { !$0.isSoftDeleted }) private var workouts: [Workout]
 
     /// IDs, not models: the destination looks the template up again, so a deleted one can't leave a dangling value.
@@ -79,7 +78,6 @@ struct WorkoutListView: View {
                 .background(ElectricLime.background)
             }
             .environment(\.colorScheme, .dark)
-            .toolbarColorScheme(.dark, for: .tabBar)
             .toolbar(.hidden, for: .navigationBar)
             .navigationTitle("Workouts")
             .navigationBarTitleDisplayMode(.inline)
@@ -90,7 +88,6 @@ struct WorkoutListView: View {
             .workoutDeletionAlert($pendingDeletion, library: library, onFailure: { failure = $0 })
             .errorAlert($failure, message: WorkoutMessages.failureMessage(for:))
         }
-        .onChange(of: tabReselection) { path.removeAll() }
     }
 
     // MARK: Rows
