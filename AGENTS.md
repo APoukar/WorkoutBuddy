@@ -42,6 +42,19 @@ A plain `xcodebuild test` without `-only-testing` runs both the unit and the UI 
 
 **CI:** `.github/workflows/ci.yml` builds the app (Debug, plus a Release build to catch code that only compiles in Debug), then runs the unit tests and the UI tests as separate steps on the same simulator, on every pull request and every push to `main`. The UI tests run even if the unit tests failed, so both results show. It runs on GitHub's `xcode-27` runner, using iPhone 17 on the latest iOS simulator. CI doesn't test on iOS 18, and neither do local runs (see above). If a test fails, the `.xcresult` bundles (`UnitTests` and `UITests`) are uploaded as run artifacts.
 
+## Install on a physical iPhone
+
+When asked to install or reinstall the current workspace on the paired iPhone, run `./scripts/install-iphone.sh` from the repository root. Run it with access to Xcode signing and CoreDevice, using execution approval if the sandbox blocks them. The script builds a signed Debug app and installs it over the existing app.
+
+The script reads `.workoutbuddy-install.local` at the repository root. This file is Git-ignored. If it is missing, use the Xcode signing team that can provision the app and widget and the physical iPhone UDID shown by `xcrun devicectl list devices`. Write the values as unquoted assignments, one per line:
+
+```sh
+WORKOUTBUDDY_DEVELOPMENT_TEAM=<signing team ID>
+WORKOUTBUDDY_DEVICE_UDID=<physical iPhone UDID>
+```
+
+Keep actual values in the local file. The signing team is applied for the build through a command-line override.
+
 ## Project setup
 - Targets: `WorkoutBuddy` (app, `net.poukar.WorkoutBuddy`), `WorkoutBuddyTests` (unit tests, hosted in the app), `WorkoutBuddyUITests` (XCUITest UI tests, not parallelized; see `docs/plans/ui-tests.md`) and `WorkoutBuddyWidgetsExtension` (widget extension for the Live Activity, `net.poukar.WorkoutBuddy.WorkoutBuddyWidgets`, sources in `WorkoutBuddyWidgets/`, embedded in the app and built by the `WorkoutBuddy` scheme). The app has `NSSupportsLiveActivities`.
 - `WorkoutBuddy/`, `WorkoutBuddyTests/`, `WorkoutBuddyUITests/` and `WorkoutBuddyWidgets/` are **synchronized folders**: any file added under them joins the target automatically (the extension's `Info.plist` is excluded by an exception set). `UITestingContract/` is a synchronized folder in **both** the app and the UI test target, for names both sides need (launch arguments, scenarios, accessibility identifiers). `LiveActivityContract/` is one in **both** the app and the widget extension, for the Live Activity's attributes and content (the unit tests reach it through the app). Don't edit `project.pbxproj` to add files.

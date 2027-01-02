@@ -13,3 +13,6 @@ build/
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Local iPhone installation settings
+/.workoutbuddy-install.local
